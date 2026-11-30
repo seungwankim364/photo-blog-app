@@ -89,7 +89,11 @@ The browser never calls the API directly. `/api/photos/...` and `/api/posts/...`
 |---|---|---|
 | `DATABASE_URL` | api, migrations | `postgresql+psycopg://photoblog:photoblog@localhost:5432/photoblog` |
 | `API_INTERNAL_URL` | web (server side) | `http://localhost:8000` |
-| `UPLOAD_DIR` | api | `./uploads` |
+| `STORAGE_BACKEND` | api | `local` (`s3` for LocalStack or AWS) |
+| `UPLOAD_DIR` | api | `./uploads` (local backend) |
+| `S3_BUCKET` | api | `photoblog-originals` |
+| `S3_ENDPOINT_URL` | api | empty = real AWS, `http://localhost:4566` for LocalStack |
+| `AWS_REGION` | api | `ap-northeast-2` |
 | `MAX_UPLOAD_MB` | api | `30` |
 | `EXIF_DEFAULT_TZ` | api | `Asia/Seoul` (used when the camera saved no timezone) |
 | `DISPLAY_TZ` | web | `Asia/Seoul` (timezone dates are shown in) |
