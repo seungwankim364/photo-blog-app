@@ -1,17 +1,3 @@
-"""Storage in S3. Locally the same code talks to LocalStack, on AWS to real S3:
-only endpoint_url changes.
-
-TODO (Seungwan): fill in the four methods. Run the tests until they pass:
-
-    pytest tests/test_storage.py -v
-
-The local tests pass already. The S3 tests run once LocalStack is up with the
-bucket created, and they fail until each method below is done.
-
-boto3 docs for the calls you need:
-https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/s3.html
-"""
-
 import boto3
 from botocore.exceptions import ClientError  # noqa: F401  you'll need this
 
