@@ -1,0 +1,11 @@
+
+> photo-blog-web@0.1.0 dev
+> next dev
+
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.150.130:3000
+✓ Ready in 401ms
+✓ Running next.config.ts took 96ms
+
+ GET / 200 in 8.1s (next.js: 128ms, application-code: 7.9s)
