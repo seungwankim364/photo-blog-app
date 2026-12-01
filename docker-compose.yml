@@ -24,6 +24,8 @@ services:
       - DEBUG=1
       - AWS_DEFAULT_REGION=ap-northeast-2
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+    volumes:
+      - ./localstack/init/ready.d:/etc/localstack/init/ready.d
 
 volumes:
   pgdata:
