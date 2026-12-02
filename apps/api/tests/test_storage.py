@@ -47,9 +47,9 @@ def storage(request, tmp_path):
     created = []
     original_save = s3.save
 
-    def tracked_save(key, data):
+    def tracked_save(key, data, content_type=None):
         created.append(key)
-        original_save(key, data)
+        original_save(key, data, content_type)
 
     s3.save = tracked_save
     yield s3
@@ -99,3 +99,38 @@ def test_binary_data_round_trips(storage, key):
     data = bytes(range(256)) * 100
     storage.save(key, data)
     assert storage.read(key) == data
+
+
+# ---- presigned URLs: S3 only, the local folder has none ----
+
+@pytest.fixture
+def s3(storage):
+    if isinstance(storage, LocalStorage):
+        pytest.skip("presigned URLs are S3 only")
+    return storage
+
+
+def test_presigned_put_then_read(s3, key):
+    import httpx
+
+    url = s3.presigned_put_url(key, "image/jpeg", 60)
+    res = httpx.put(url, content=b"from the browser", headers={"Content-Type": "image/jpeg"})
+    assert res.status_code == 200
+    assert s3.read(key) == b"from the browser"
+    s3.delete(key)
+
+
+def test_presigned_get(s3, key):
+    import httpx
+
+    s3.save(key, b"photo bytes")
+    res = httpx.get(s3.presigned_get_url(key, 60))
+    assert res.status_code == 200 and res.content == b"photo bytes"
+
+
+def test_saved_content_type_comes_back(s3, key):
+    import httpx
+
+    s3.save(key, b"jpeg bytes", "image/jpeg")
+    res = httpx.get(s3.presigned_get_url(key, 60))
+    assert res.headers["content-type"] == "image/jpeg"

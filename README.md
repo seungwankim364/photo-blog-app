@@ -52,7 +52,9 @@ npm run dev
 | `POST /photos` | Upload a JPEG, HEIC or PNG (multipart field `file`). Saves the original, reads EXIF, returns the photo |
 | `GET /photos` | Photos newest first by date taken. `limit` (default 50, max 200) and `offset` |
 | `GET /photos/{id}` | One photo with every EXIF tag (`exif_raw`) |
-| `GET /photos/{id}/file` | The image. `size=original` (default), `display` (2048px JPEG) or `thumb` (640px JPEG) |
+| `GET /photos/{id}/file` | The image. `size=original` (default), `display` (2048px JPEG) or `thumb` (640px JPEG). With S3 storage: a 307 redirect to a short-lived presigned URL |
+| `POST /uploads` | S3 only. `filename`, `content_type`, `size_bytes` in, a presigned PUT URL out (5 minutes, one file) |
+| `POST /uploads/complete` | `key`, `filename`. Reads the uploaded file, checks it and creates the photo. 201 new, 200 already done |
 | `DELETE /photos/{id}` | Deletes the row and the file |
 
 | `POST /posts` | Create a post: `title`, optional `slug`, `body`, `published`, `photos` (in order, each with an optional `caption`) |
@@ -64,6 +66,8 @@ npm run dev
 Without a `slug`, one is made from the title (`Seongsu Walk` → `seongsu-walk`, then `seongsu-walk-2`). A title with no Latin letters gets a short random one, which can be changed later. A slug that's already used is a 409. `published_at` is set the first time a post is published.
 
 Until login exists, drafts are only hidden by the `include_drafts` flag and the write endpoints are open. Both get locked down when authentication is added.
+
+**Upload flow with S3:** the browser gets a presigned URL from `POST /uploads`, PUTs the file straight to S3 (the bytes never pass through the API), then calls `POST /uploads/complete`. A presigned PUT can't limit the size, so the size and type are checked after the upload, and a bad file is deleted. With the local folder, `POST /uploads` answers 501 and the web app falls back to `POST /photos`.
 
 The file type is checked from the content, not the name or the browser's content type. Uploaded files go to `UPLOAD_DIR`.
 
@@ -94,6 +98,8 @@ The browser never calls the API directly. `/api/photos/...` and `/api/posts/...`
 | `S3_BUCKET` | api | `photoblog-originals` |
 | `S3_ENDPOINT_URL` | api | empty = real AWS, `http://localhost:4566` for LocalStack |
 | `AWS_REGION` | api | `ap-northeast-2` |
+| `UPLOAD_URL_TTL_SECONDS` | api | `300` |
+| `DOWNLOAD_URL_TTL_SECONDS` | api | `3600` |
 | `MAX_UPLOAD_MB` | api | `30` |
 | `EXIF_DEFAULT_TZ` | api | `Asia/Seoul` (used when the camera saved no timezone) |
 | `DISPLAY_TZ` | web | `Asia/Seoul` (timezone dates are shown in) |

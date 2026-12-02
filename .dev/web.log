@@ -4,8 +4,23 @@
 
 ▲ Next.js 16.4.6 (Turbopack)
 - Local:         http://localhost:3000
-- Network:       http://192.168.150.130:3000
-✓ Ready in 401ms
-✓ Running next.config.ts took 96ms
+- Network:       http://172.30.96.11:3000
+✓ Ready in 573ms
+✓ Running next.config.ts took 111ms
 
- GET / 200 in 8.1s (next.js: 128ms, application-code: 7.9s)
+ GET / 200 in 417ms (next.js: 161ms, application-code: 256ms)
+ GET /api/photos/1bdf9b2d-4101-45bd-8440-2e43ae480d92/file?size=thumb 404 in 813ms (next.js: 612ms, application-code: 201ms)
+ GET /photos/1bdf9b2d-4101-45bd-8440-2e43ae480d92 200 in 515ms (next.js: 455ms, application-code: 60ms)
+ GET /api/photos/1bdf9b2d-4101-45bd-8440-2e43ae480d92/file?size=display 404 in 179ms (next.js: 4ms, application-code: 175ms)
+ DELETE /api/photos/1bdf9b2d-4101-45bd-8440-2e43ae480d92 204 in 71ms (next.js: 6ms, application-code: 65ms)
+ GET / 200 in 21ms (next.js: 0.9ms, application-code: 20ms)
+ GET / 200 in 21ms (next.js: 0.7ms, application-code: 20ms)
+ GET /upload 200 in 22ms (next.js: 8ms, application-code: 14ms)
+ POST /api/uploads 201 in 595ms (next.js: 548ms, application-code: 47ms)
+ POST /api/uploads/complete 201 in 112ms (next.js: 3ms, application-code: 109ms)
+ GET /upload 200 in 20ms (next.js: 1.0ms, application-code: 19ms)
+ GET /photos/f05688ee-f820-40e3-bb39-694df1574ce1 200 in 60ms (next.js: 6ms, application-code: 54ms)
+ GET /api/photos/f05688ee-f820-40e3-bb39-694df1574ce1/file?size=display 200 in 507ms (next.js: 10ms, application-code: 497ms)
+ GET / 200 in 44ms (next.js: 2.0ms, application-code: 43ms)
+ GET /api/photos/f05688ee-f820-40e3-bb39-694df1574ce1/file?size=thumb 200 in 209ms (next.js: 2ms, application-code: 207ms)
+[?25h

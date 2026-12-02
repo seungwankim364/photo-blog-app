@@ -6,7 +6,9 @@ picks one: "local" for a folder on disk, "s3" for S3 (LocalStack locally,
 real S3 on AWS). The S3 version is in s3_storage.py.
 
 The rules every backend follows (tests/test_storage.py checks them):
-- save(key, data): stores the bytes, replacing anything already under that key
+- save(key, data, content_type=None): stores the bytes, replacing anything already
+  under that key. content_type is kept with the file where the backend can (S3),
+  so browsers show it instead of downloading it
 - read(key): returns the bytes, raises FileNotFoundError if the key doesn't exist
 - exists(key): True or False, never raises for a missing key
 - delete(key): removes it, and does nothing if it's already gone
@@ -22,17 +24,30 @@ from app.config import settings
 
 
 class Storage(Protocol):
-    def save(self, key: str, data: bytes) -> None: ...
+    def save(self, key: str, data: bytes, content_type: str | None = None) -> None: ...
     def read(self, key: str) -> bytes: ...
     def exists(self, key: str) -> bool: ...
     def delete(self, key: str) -> None: ...
+
+
+class PresignedStorage(Storage, Protocol):
+    """A storage the browser can talk to directly (S3). The local folder can't,
+    so the API serves those files itself."""
+
+    def presigned_put_url(self, key: str, content_type: str, expires_in: int) -> str: ...
+    def presigned_get_url(self, key: str, expires_in: int) -> str: ...
+
+
+def can_presign(storage: Storage) -> bool:
+    return hasattr(storage, "presigned_put_url") and hasattr(storage, "presigned_get_url")
 
 
 class LocalStorage:
     def __init__(self, root: str | Path):
         self.root = Path(root)
 
-    def save(self, key: str, data: bytes) -> None:
+    def save(self, key: str, data: bytes, content_type: str | None = None) -> None:
+        # A folder has nowhere to keep the type. FileResponse works it out on the way out.
         path = self.path(key)
         path.parent.mkdir(parents=True, exist_ok=True)
         # Write to a temp file and rename, so a reader never sees a half-written file.
