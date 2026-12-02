@@ -34,7 +34,7 @@ pytest --disable-warnings
 #run the backend server in the background
 echo "Starting the backend server..."
 mkdir -p ../../.dev
-nohup uvicorn main:app --reload --port 8000 > ../../.dev/api.log 2>&1 &
+nohup uvicorn app.main:app --reload --port 8000 > ../../.dev/api.log 2>&1 &
 echo $! > ../../.dev/api.pid
 
 #run the frontend server in the background
