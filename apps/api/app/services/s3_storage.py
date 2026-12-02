@@ -1,5 +1,5 @@
 import boto3
-from botocore.exceptions import ClientError  # noqa: F401  you'll need this
+from botocore.exceptions import ClientError 
 
 from app.config import settings
 
@@ -12,14 +12,12 @@ class S3Storage:
         # on EKS from Pod Identity, with no keys at all.
         self.s3 = boto3.client("s3", endpoint_url=endpoint_url, region_name=settings.aws_region)
 
-    def save(self, key: str, data: bytes) -> None:
-        # Hint: put_object
-        self.s3.put_object(Bucket=self.bucket, Key=key, Body=data)
+    def save(self, key: str, data: bytes, content_type: str | None = None) -> None:
+        extra_args = {"ContentType": content_type} if content_type else {}
+        self.s3.put_object(Bucket=self.bucket, Key=key, Body=data, **extra_args)
 
     def read(self, key: str) -> bytes:
-        # Hint: get_object returns a dict, and the bytes are in its "Body" stream.
-        # A missing key raises ClientError with code "NoSuchKey".
-        # Turn that into FileNotFoundError, so callers don't depend on boto3.
+
         try:
             response = self.s3.get_object(Bucket=self.bucket, Key=key)
             return response["Body"].read()
@@ -29,8 +27,6 @@ class S3Storage:
             raise 
 
     def exists(self, key: str) -> bool:
-        # Hint: head_object. It doesn't return False for a missing key, it raises
-        # ClientError. Return False for a 404, and let other errors (403, network) raise.
         try:
             self.s3.head_object(Bucket=self.bucket, Key=key)
             return True
@@ -40,5 +36,18 @@ class S3Storage:
             raise
 
     def delete(self, key: str) -> None:
-        # Hint: delete_object. S3 doesn't complain when the key is already gone.
-        self.s3.delete_object(Bucket=self.bucket, Key=key)  # Body is required for LocalStack, but ignored by AWS
+        self.s3.delete_object(Bucket=self.bucket, Key=key) 
+
+    def presigned_put_url(self, key: str, content_type: str, expires_in: int) -> str:
+        return self.s3.generate_presigned_url(
+            "put_object",
+            Params={"Bucket": self.bucket, "Key": key, "ContentType": content_type},
+            ExpiresIn=expires_in,
+        )
+
+    def presigned_get_url(self, key: str, expires_in: int) -> str:
+        return self.s3.generate_presigned_url(
+            "get_object",
+            Params={"Bucket": self.bucket, "Key": key},
+            ExpiresIn=expires_in,
+        )

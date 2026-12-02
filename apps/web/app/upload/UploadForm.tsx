@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { UploadError, uploadPhoto, type UploadStage } from "@/lib/upload";
+
 type Item = {
   file: File;
-  status: "waiting" | "uploading" | "done" | "error";
+  status: "waiting" | UploadStage | "done" | "error";
   photoId?: string;
   error?: string;
 };
@@ -29,18 +31,13 @@ export default function UploadForm() {
     setItems(files.map((file) => ({ file, status: "waiting" })));
     setBusy(true);
 
-    // One at a time: simpler errors, and the API isn't hit with many large bodies at once.
+    // One at a time: simpler errors, and storage isn't hit with many large bodies at once.
     for (const [i, file] of files.entries()) {
-      update(i, { status: "uploading" });
-      const body = new FormData();
-      body.append("file", file);
       try {
-        const res = await fetch("/api/photos", { method: "POST", body });
-        const json = await res.json().catch(() => ({}));
-        if (res.ok) update(i, { status: "done", photoId: json.id });
-        else update(i, { status: "error", error: errorText(res.status, json) });
-      } catch {
-        update(i, { status: "error", error: "Network error" });
+        const photoId = await uploadPhoto(file, (stage) => update(i, { status: stage }));
+        update(i, { status: "done", photoId });
+      } catch (err) {
+        update(i, { status: "error", error: err instanceof UploadError ? err.message : "Network error" });
       }
     }
 
@@ -86,11 +83,4 @@ export default function UploadForm() {
       {!busy && items.some((item) => item.status === "done") && <Link href="/">Back to all photos</Link>}
     </form>
   );
-}
-
-/** The API sends { detail: "..." }, or a list of field errors for 422. */
-function errorText(status: number, json: { detail?: unknown }): string {
-  if (typeof json.detail === "string") return json.detail;
-  if (status === 413) return "File too large";
-  return `Upload failed (${status})`;
 }

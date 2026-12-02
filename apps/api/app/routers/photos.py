@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,7 +12,8 @@ from app.db import get_session
 from app.models import Photo
 from app.schemas.photo import PhotoDetail, PhotoOut
 from app.services.exif import UnsupportedImage, read_image
-from app.services.storage import LocalStorage, get_storage
+from app.services.ingest import IngestError, ingest, new_original_key
+from app.services.storage import LocalStorage, Storage, can_presign, get_storage
 from app.services.variants import all_variant_keys, make_variant, variant_key
 
 router = APIRouter(prefix="/photos", tags=["photos"])
@@ -27,50 +28,29 @@ IMMUTABLE = {"Cache-Control": "public, max-age=31536000, immutable"}
 def upload_photo(
     file: UploadFile = File(...),
     session: Session = Depends(get_session),
-    storage: LocalStorage = Depends(get_storage),
+    storage: Storage = Depends(get_storage),
 ) -> Photo:
-    """Saves the original, reads its EXIF and creates the photo row."""
+    """Upload through the API: the file goes in the request. Works with either
+    storage. The web app uses POST /uploads instead when storage is S3."""
     data = _read_limited(file, settings.max_upload_mb * 1024 * 1024)
 
+    # Check the type before storing anything, so junk never reaches storage.
     try:
         info = read_image(data)
     except UnsupportedImage as e:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, f"{e}. Use JPEG, HEIC or PNG")
 
-    photo_id = uuid.uuid4()
-    key = f"originals/{photo_id}{info.extension}"
-
-    storage.save(key, data)
-    photo = Photo(
-        id=photo_id,
-        storage_key=key,
-        original_filename=Path(file.filename or "upload").name,
-        content_type=info.content_type,
-        size_bytes=len(data),
-        width=info.width,
-        height=info.height,
-        taken_at=info.taken_at,
-        camera_make=info.camera_make,
-        camera_model=info.camera_model,
-        lens_model=info.lens_model,
-        focal_length_mm=info.focal_length_mm,
-        focal_35mm=info.focal_35mm,
-        aperture=info.aperture,
-        shutter=info.shutter,
-        iso=info.iso,
-        exif_raw=info.exif_raw,
-    )
+    key = new_original_key(info.extension)
+    storage.save(key, data, info.content_type)
     try:
-        session.add(photo)
-        session.commit()
+        return ingest(session, storage, key, Path(file.filename or "upload").name)
+    except IngestError as e:
+        raise HTTPException(e.status_code, str(e))
     except Exception:
         # No row means nothing points at the file, so don't leave it behind.
         session.rollback()
         storage.delete(key)
         raise
-
-    session.refresh(photo)
-    return photo
 
 
 @router.get("", response_model=list[PhotoOut])
@@ -99,30 +79,37 @@ def get_photo_file(
     photo_id: uuid.UUID,
     size: Literal["original", "display", "thumb"] = "original",
     session: Session = Depends(get_session),
-    storage: LocalStorage = Depends(get_storage),
-) -> FileResponse:
+    storage: Storage = Depends(get_storage),
+) -> Response:
     """The image itself. `thumb` (640px) for grids, `display` (2048px) for the photo page,
-    `original` for the uploaded file. On AWS this becomes CloudFront or a presigned URL."""
+    `original` for the uploaded file.
+
+    Local folder: the API sends the file. S3: a redirect to a short-lived presigned
+    URL, so the bytes come from S3, not through the API. Later CloudFront."""
     photo = _get_or_404(session, photo_id)
     if not storage.exists(photo.storage_key):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "file missing from storage")
 
     if size == "original":
-        return FileResponse(
-            storage.path(photo.storage_key), media_type=photo.content_type, headers=IMMUTABLE
-        )
+        key, media_type = photo.storage_key, photo.content_type
+    else:
+        key, media_type = variant_key(photo.id, size), "image/jpeg"
+        if not storage.exists(key):
+            storage.save(key, make_variant(storage.read(photo.storage_key), size), "image/jpeg")
 
-    key = variant_key(photo.id, size)
-    if not storage.exists(key):
-        storage.save(key, make_variant(storage.read(photo.storage_key), size))
-    return FileResponse(storage.path(key), media_type="image/jpeg", headers=IMMUTABLE)
+    if can_presign(storage):
+        url = storage.presigned_get_url(key, settings.download_url_ttl_seconds)
+        # Not cached: the presigned URL behind it expires.
+        return RedirectResponse(url, status_code=307, headers={"Cache-Control": "no-store"})
+    assert isinstance(storage, LocalStorage)
+    return FileResponse(storage.path(key), media_type=media_type, headers=IMMUTABLE)
 
 
 @router.delete("/{photo_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_photo(
     photo_id: uuid.UUID,
     session: Session = Depends(get_session),
-    storage: LocalStorage = Depends(get_storage),
+    storage: Storage = Depends(get_storage),
 ) -> Response:
     photo = _get_or_404(session, photo_id)
     key = photo.storage_key

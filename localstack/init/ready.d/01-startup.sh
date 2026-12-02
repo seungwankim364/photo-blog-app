@@ -55,8 +55,8 @@ awslocal s3api put-bucket-cors \
     --cors-configuration '{
         "CORSRules": [
             {
-                "AllowedOrigins": ["http://localhost:3000"],
-                "AllowedMethods": ["GET", "PUT"],
+                "AllowedOrigins": ["http://localhost:3000", "https://app.localstack.cloud"],
+                "AllowedMethods": ["GET", "PUT", "POST", "DELETE", "HEAD"],
                 "AllowedHeaders": ["*"],
                 "ExposeHeaders": ["ETag"]
             }
