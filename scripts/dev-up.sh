@@ -34,6 +34,10 @@ pytest --disable-warnings
 #run the backend server in the background
 echo "Starting the backend server..."
 mkdir -p ../../.dev
+export STORAGE_BACKEND=s3
+export S3_ENDPOINT_URL=http://localhost:4566
+export AWS_ACCESS_KEY_ID=test
+export AWS_SECRET_ACCESS_KEY=test
 nohup uvicorn app.main:app --reload --port 8000 > ../../.dev/api.log 2>&1 &
 echo $! > ../../.dev/api.pid
 
