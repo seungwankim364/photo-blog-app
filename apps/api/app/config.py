@@ -20,6 +20,25 @@ class Settings(BaseSettings):
     upload_url_ttl_seconds: int = 300
     download_url_ttl_seconds: int = 3600
 
+    # The queue S3 sends upload events to. The name is enough: the worker looks up
+    # its URL, so the same setting works on LocalStack and on AWS.
+    sqs_queue_name: str = "photoblog-uploads"
+    # Empty means real AWS. Locally it's LocalStack, e.g. http://localhost:4566
+    sqs_endpoint_url: str | None = None
+    # How long one receive call waits for messages (long polling, max 20).
+    sqs_wait_seconds: int = 20
+    # Next stages of the pipeline, one queue each: upload -> analyze -> crop.
+    analyze_queue_name: str = "photoblog-analyze"
+    crop_queue_name: str = "photoblog-crop"
+
+    # CLIP model for embeddings. Weights (~600 MB) download on first use to the
+    # Hugging Face cache (HF_HOME), so set that to a volume in containers.
+    clip_model: str = "ViT-B-32"
+    clip_pretrained: str = "laion2b_s34b_b79k"
+    # k-NN on my own labels takes over from zero-shot once there are enough of them.
+    knn_k: int = 7
+    knn_min_examples: int = 8
+
     # Cameras often write the time without a timezone. This one is assumed then.
     exif_default_tz: str = "Asia/Seoul"
 

@@ -1,27 +1,20 @@
 #!/bin/bash
-
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-#stop the backend server
-if [ -f .dev/api.pid ]; then
-    echo "Stopping the backend server..."
-    kill "$(cat .dev/api.pid)" 2>/dev/null || true
-    rm .dev/api.pid
-fi
-lsof -ti ":8000" | xargs kill -9 2>/dev/null || true
+#stop everything started by dev-up (api, web, every worker)
+for pidfile in .dev/*.pid; do
+    [ -e "$pidfile" ] || continue
+    echo "Stopping $(basename "$pidfile" .pid)..."
+    kill "$(cat "$pidfile")" 2>/dev/null || true
+    rm -f "$pidfile"
+done
 
-echo "Backend server stopped."
-
-#stop the frontend server
-if [ -f .dev/web.pid ]; then
-    echo "Stopping the frontend server..."
-    kill "$(cat .dev/web.pid)" 2>/dev/null || true
-    rm .dev/web.pid
-fi
-lsof -ti ":3000" | xargs kill -9 2>/dev/null || true
-
-echo "Frontend server stopped."
+#leftovers: workers by name, servers by the port they listen on (not clients like the browser)
+pkill -f "app.workers." 2>/dev/null || true
+lsof -ti tcp:8000 -sTCP:LISTEN | xargs kill -9 2>/dev/null || true
+lsof -ti tcp:3000 -sTCP:LISTEN | xargs kill -9 2>/dev/null || true
+echo "Servers and workers stopped."
 
 #stop the docker containers
 echo "Stopping the docker containers..."

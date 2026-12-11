@@ -1,0 +1,2 @@
+2026-12-11 11:45:51,392 INFO botocore.credentials: Found credentials in environment variables.
+2026-12-11 11:45:51,546 INFO crop_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-crop

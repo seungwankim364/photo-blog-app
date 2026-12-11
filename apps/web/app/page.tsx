@@ -1,15 +1,18 @@
 import Link from "next/link";
 
-import { listPhotos, photoSrc, type Photo } from "@/lib/api";
+import { CATEGORIES, listPhotos, photoSrc, type Category, type Photo } from "@/lib/api";
 import { formatCamera, formatDate } from "@/lib/format";
 
 // Render on every request, so new uploads show up right away.
 export const dynamic = "force-dynamic";
 
-export default async function Gallery() {
+export default async function Gallery({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
+  const { category: raw } = await searchParams;
+  const category = CATEGORIES.includes(raw as Category) ? (raw as Category) : undefined;
+
   let photos: Photo[];
   try {
-    photos = await listPhotos();
+    photos = await listPhotos({ category });
   } catch {
     return (
       <main>
@@ -20,11 +23,24 @@ export default async function Gallery() {
     );
   }
 
+  const filters = (
+    <nav className="filters">
+      <Link href="/" aria-current={!category ? "page" : undefined}>All</Link>
+      {CATEGORIES.map((c) => (
+        <Link key={c} href={`/?category=${c}`} aria-current={category === c ? "page" : undefined}>
+          {c}
+        </Link>
+      ))}
+    </nav>
+  );
+
   if (photos.length === 0) {
     return (
       <main>
+        {filters}
         <p className="muted">
-          No photos yet. <Link href="/upload">Upload the first one</Link>.
+          {category ? `No ${category} photos yet.` : "No photos yet."} New uploads show up here once you approve
+          them in <Link href="/review">Review</Link>.
         </p>
       </main>
     );
@@ -32,6 +48,7 @@ export default async function Gallery() {
 
   return (
     <main>
+      {filters}
       <div className="gallery">
         {photos.map((photo) => {
           const caption = [formatDate(photo.taken_at), formatCamera(photo.camera_make, photo.camera_model)]

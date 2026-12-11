@@ -120,6 +120,21 @@ def test_complete_twice_returns_the_same_photo(client, storage):
 
 
 @needs_db
+def test_complete_names_a_photo_the_worker_made(client, storage):
+    from app.db import SessionLocal
+    from app.services.ingest import ingest
+
+    key = ticket(client).json()["key"]
+    storage.save(key, make_image())
+    with SessionLocal() as session:  # the worker gets there first
+        ingest(session, storage, key, original_filename=key.rsplit("/", 1)[-1])
+
+    res = complete(client, key, filename="DSCF0042.JPG")
+    assert res.status_code == 200
+    assert res.json()["original_filename"] == "DSCF0042.JPG"
+
+
+@needs_db
 def test_complete_before_upload_is_404(client):
     key = ticket(client).json()["key"]
     assert complete(client, key).status_code == 404

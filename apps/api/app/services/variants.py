@@ -37,3 +37,13 @@ def make_variant(original: bytes, size: str) -> bytes:
         out = io.BytesIO()
         img.save(out, "JPEG", quality=QUALITY[size], optimize=True, progressive=True)
     return out.getvalue()
+
+
+def edited_variant_key(photo_id: uuid.UUID, source: str, size: str) -> str:
+    """Resized copy of an edited version: source is "straight" or "crop-<crop id>"."""
+    return f"variants/{photo_id}/{source}/{size}.jpg"
+
+
+def edited_variant_keys(photo_id: uuid.UUID, crop_ids) -> list[str]:
+    sources = ["straight", *(f"crop-{c}" for c in crop_ids)]
+    return [edited_variant_key(photo_id, src, size) for src in sources for size in MAX_EDGE]
