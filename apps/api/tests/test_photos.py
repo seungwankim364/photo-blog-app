@@ -3,6 +3,7 @@ skip when it isn't running. Files go to a temporary folder, and every photo a
 test creates is deleted again."""
 
 import io
+import uuid
 
 import pytest
 from fastapi.testclient import TestClient
@@ -94,7 +95,7 @@ def test_resized_copies(client, storage):
         res = client.get(f"/photos/{photo_id}/file", params={"size": size})
         assert res.status_code == 200
         assert res.headers["content-type"] == "image/jpeg"
-        assert "immutable" in res.headers["cache-control"]
+        assert res.headers["cache-control"] == "no-cache"  # changes when I pick a crop
         assert Image.open(io.BytesIO(res.content)).size == expected
 
     # Made once, then served from storage.
@@ -109,9 +110,11 @@ def test_unknown_size_is_rejected(client):
 def test_list_includes_upload(client):
     photo_id = upload(client, make_image(exif=sample_exif())).json()["id"]
 
-    res = client.get("/photos", params={"limit": 200})
+    res = client.get("/photos", params={"limit": 200, "status": "all"})
     assert res.status_code == 200
     assert photo_id in [p["id"] for p in res.json()]
+    # New photos wait for review, so the gallery (published only) doesn't show them yet.
+    assert photo_id not in [p["id"] for p in client.get("/photos", params={"limit": 200}).json()]
 
 
 def test_delete_removes_row_and_files(client, storage):
@@ -137,3 +140,56 @@ def test_rejects_too_large(client, monkeypatch):
 
 def test_unknown_photo_is_404(client):
     assert client.get("/photos/00000000-0000-0000-0000-000000000000").status_code == 404
+
+
+
+def test_set_category_by_hand(client):
+    photo_id = upload(client, make_image()).json()["id"]
+    res = client.put(f"/photos/{photo_id}/category", json={"category": "architecture"})
+    assert res.status_code == 200
+    assert res.json()["category"] == "architecture"
+    assert res.json()["category_source"] == "me"
+    assert client.put(f"/photos/{photo_id}/category", json={"category": "food"}).status_code == 422
+
+
+def test_filter_by_category(client):
+    a = upload(client, make_image()).json()["id"]
+    b = upload(client, make_image()).json()["id"]
+    client.put(f"/photos/{a}/category", json={"category": "nature"})
+    ids = [p["id"] for p in client.get("/photos", params={"category": "nature", "limit": 200, "status": "all"}).json()]
+    assert a in ids and b not in ids
+
+
+def test_reanalyze(client, monkeypatch):
+    photo_id = upload(client, make_image()).json()["id"]
+    monkeypatch.setattr("app.routers.photos.queues.enqueue", lambda q, pid: True)
+    assert client.post(f"/photos/{photo_id}/analyze").status_code == 202
+    monkeypatch.setattr("app.routers.photos.queues.enqueue", lambda q, pid: False)
+    assert client.post(f"/photos/{photo_id}/analyze").status_code == 503
+
+
+
+def test_edits_are_served_and_deleted_with_the_photo(client, storage):
+    from app.db import SessionLocal
+    from app.models import Photo
+    from app.services.editing import edit_photo
+    from tests.synthetic import facade, tilted
+    import io as _io
+
+    buf = _io.BytesIO()
+    Image.fromarray(tilted(facade(900, 1100), 3)).save(buf, "JPEG")
+    photo_id = upload(client, buf.getvalue()).json()["id"]
+    with SessionLocal() as session:
+        edit_photo(session, storage, session.get(Photo, photo_id))
+
+    detail = client.get(f"/photos/{photo_id}").json()
+    assert len(detail["crops"]) == 3 and detail["roll_deg"] is not None
+    crop = detail["crops"][0]
+    assert client.get(f"/photos/{photo_id}/straight/file", params={"size": "thumb"}).status_code == 200
+    res = client.get(f"/photos/{photo_id}/crops/{crop['id']}/file")
+    assert res.status_code == 200 and res.headers["content-type"] == "image/jpeg"
+    assert client.get(f"/photos/{photo_id}/crops/{uuid.uuid4()}/file").status_code == 404
+
+    client.created.remove(photo_id)
+    assert client.delete(f"/photos/{photo_id}").status_code == 204
+    assert list(storage.root.rglob("edited/*/*")) == []

@@ -11,6 +11,11 @@ export type Health = {
   pgvector?: boolean;
 };
 
+export const CATEGORIES = ["architecture", "nature", "art", "daily"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export type Status = "processing" | "review" | "published" | "rejected";
+
 export type Photo = {
   id: string;
   original_filename: string;
@@ -27,10 +32,37 @@ export type Photo = {
   aperture: number | null;
   shutter: string | null;
   iso: number | null;
+  category: Category | null;
+  // "model": the analyze worker guessed it. "me": I set it, so it's a k-NN example.
+  category_source: "model" | "me" | null;
+  category_confidence: number | null;
+  category_method: "knn" | "zero_shot" | null;
+  status: Status;
+  // What the blog shows: this crop, or the straightened photo when there's none.
+  chosen_crop: Crop | null;
+  reviewed_at: string | null;
   created_at: string;
 };
 
-export type PhotoDetail = Photo & { exif_raw: Record<string, unknown> };
+// A 4:5 crop the crop worker suggested, in pixels of the straightened photo.
+export type Crop = {
+  id: string;
+  rank: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  score: number;
+  scores: Record<string, number>;
+};
+
+export type PhotoDetail = Photo & {
+  exif_raw: Record<string, unknown>;
+  roll_deg: number | null;
+  pitch_deg: number | null;
+  edited_at: string | null;
+  crops: Crop[];
+};
 
 export type PostSummary = {
   id: string;
@@ -56,6 +88,14 @@ export function photoSrc(id: string, size: ImageSize): string {
   return `/api/photos/${id}/file?size=${size}`;
 }
 
+export function straightSrc(id: string, size: ImageSize): string {
+  return `/api/photos/${id}/straight/file?size=${size}`;
+}
+
+export function cropSrc(photoId: string, cropId: string, size: ImageSize): string {
+  return `/api/photos/${photoId}/crops/${cropId}/file?size=${size}`;
+}
+
 export async function getHealth(): Promise<Health> {
   try {
     // /health/ready answers 503 when not ready, and still sends a JSON body.
@@ -72,10 +112,33 @@ export async function getHealth(): Promise<Health> {
   }
 }
 
-export async function listPhotos(limit = 200): Promise<Photo[]> {
-  const res = await fetch(`${API_INTERNAL_URL}/photos?limit=${limit}`, { cache: "no-store" });
+/** Published photos unless `status` says otherwise. */
+export async function listPhotos({
+  limit = 200,
+  category,
+  status,
+}: { limit?: number; category?: Category; status?: Status | "all" } = {}): Promise<Photo[]> {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (category) params.set("category", category);
+  if (status) params.set("status", status);
+  const res = await fetch(`${API_INTERNAL_URL}/photos?${params}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`GET /photos failed: ${res.status}`);
   return res.json();
+}
+
+/** Photos waiting for my review, oldest upload first. */
+export async function listReview(): Promise<PhotoDetail[]> {
+  const res = await fetch(`${API_INTERNAL_URL}/photos/review?limit=200`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`GET /photos/review failed: ${res.status}`);
+  return res.json();
+}
+
+/** Size of what `display` shows: the chosen crop once published, else the photo. */
+export function displaySize(photo: Photo): { width?: number; height?: number } {
+  if (photo.status === "published" && photo.chosen_crop) {
+    return { width: photo.chosen_crop.w, height: photo.chosen_crop.h };
+  }
+  return { width: photo.width ?? undefined, height: photo.height ?? undefined };
 }
 
 /** null when the photo doesn't exist, so the page can show a 404. */

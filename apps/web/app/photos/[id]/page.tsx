@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getPhoto, photoSrc } from "@/lib/api";
+import { displaySize, getPhoto, photoSrc } from "@/lib/api";
 import {
   formatAperture,
   formatCamera,
@@ -11,7 +11,9 @@ import {
   formatTakenAt,
 } from "@/lib/format";
 
+import CategoryPicker from "./CategoryPicker";
 import DeleteButton from "./DeleteButton";
+import Edits from "./Edits";
 
 export const dynamic = "force-dynamic";
 
@@ -38,14 +40,18 @@ export default async function PhotoPage({ params }: { params: Promise<{ id: stri
         <Link href="/" className="muted">
           ← All photos
         </Link>
+        {photo.status !== "published" && (
+          <span className="badge">
+            {photo.status === "rejected" ? "rejected" : <Link href="/review">waiting for review</Link>}
+          </span>
+        )}
       </p>
       <div className="photo-page">
         {/* eslint-disable-next-line @next/next/no-img-element -- the API already serves sized JPEGs */}
         <img
           src={photoSrc(photo.id, "display")}
           alt={formatCamera(photo.camera_make, photo.camera_model) ?? photo.original_filename}
-          width={photo.width ?? undefined}
-          height={photo.height ?? undefined}
+          {...displaySize(photo)}
         />
         <aside className="exif-card">
           <h2>Details</h2>
@@ -65,6 +71,7 @@ export default async function PhotoPage({ params }: { params: Promise<{ id: stri
             {photo.width && photo.height ? `${photo.width} × ${photo.height}, ` : ""}
             {formatSize(photo.size_bytes)}
           </p>
+          <CategoryPicker photo={photo} />
           <div className="exif-actions">
             <a href={photoSrc(photo.id, "original")} target="_blank" rel="noreferrer">
               Original
@@ -73,6 +80,7 @@ export default async function PhotoPage({ params }: { params: Promise<{ id: stri
           </div>
         </aside>
       </div>
+      <Edits photo={photo} />
     </main>
   );
 }

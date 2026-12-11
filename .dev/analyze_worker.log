@@ -1,0 +1,15 @@
+2026-12-11 11:45:51,393 INFO botocore.credentials: Found credentials in environment variables.
+2026-12-11 11:45:54,235 INFO open_clip.factory: Parsing model identifier. Schema: None, Identifier: ViT-B-32
+2026-12-11 11:45:54,235 INFO open_clip.factory: Loaded built-in ViT-B-32 model config.
+2026-12-11 11:45:54,482 INFO httpx2: HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+2026-12-11 11:45:54,685 INFO httpx2: HTTP Request: HEAD https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K/resolve/main/open_clip_model.safetensors "HTTP/1.1 302 Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-11 11:45:54,687 WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-11 11:45:54,693 INFO open_clip.factory: Instantiating model architecture: CLIP
+2026-12-11 11:45:56,065 INFO open_clip.factory: Loading full pretrained weights from: /Users/seungwankim/.cache/huggingface/hub/models--laion--CLIP-ViT-B-32-laion2B-s34B-b79K/snapshots/1a25a446712ba5ee05982a381eed697ef9b435cf/open_clip_model.safetensors
+2026-12-11 11:45:57,212 INFO open_clip.factory: Final image preprocessing configuration set: {'size': (224, 224), 'mode': 'RGB', 'mean': (0.48145466, 0.4578275, 0.40821073), 'std': (0.26862954, 0.26130258, 0.27577711), 'interpolation': 'bicubic', 'resize_mode': 'shortest', 'fill_color': 0}
+2026-12-11 11:45:57,212 INFO open_clip.factory: Model ViT-B-32 creation process complete.
+2026-12-11 11:45:57,215 INFO open_clip.factory: Parsing tokenizer identifier. Schema: None, Identifier: ViT-B-32
+2026-12-11 11:45:57,215 INFO open_clip.factory: Attempting to load config from built-in: ViT-B-32
+2026-12-11 11:45:57,215 INFO open_clip.factory: Using default SimpleTokenizer.
+2026-12-11 11:45:57,259 INFO analyze_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-analyze

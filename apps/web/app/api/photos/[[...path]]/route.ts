@@ -4,4 +4,4 @@ import { proxyTo } from "@/lib/proxy";
 export const dynamic = "force-dynamic";
 
 const forward = proxyTo("photos");
-export { forward as GET, forward as POST, forward as DELETE };
+export { forward as GET, forward as POST, forward as PUT, forward as DELETE };

@@ -3,9 +3,10 @@
 1. POST /uploads: the browser says what it wants to upload and gets a presigned
    URL that works once, for one file, for a few minutes.
 2. The browser PUTs the file to that URL. The bytes never pass through the API.
-3. POST /uploads/complete: the browser says it's done, and the API reads the
-   file and creates the photo. In the next step the worker does this from the
-   S3 event in SQS, and this call only confirms it.
+3. POST /uploads/complete: the browser says it's done and gets the photo back.
+   The upload worker also makes the photo from the S3 event in SQS. Whichever
+   comes first creates it, the other one gets the same photo. This call also
+   saves the browser's file name, which the worker can't know.
 """
 
 from pathlib import Path
@@ -64,11 +65,18 @@ def complete_upload(
     except ValueError:
         raise HTTPException(422, "not an upload key from POST /uploads")
 
+    filename = Path(data.filename).name
     existed = session.get(Photo, photo_id_from_key(data.key)) is not None
     try:
-        photo = ingest(session, storage, data.key, Path(data.filename).name)
+        photo = ingest(session, storage, data.key, filename)
     except IngestError as e:
         raise HTTPException(e.status_code, str(e))
+
+    # The worker got there first and only knew the key, so add the real name.
+    if photo.original_filename != filename:
+        photo.original_filename = filename
+        session.commit()
+        session.refresh(photo)
 
     response.status_code = status.HTTP_200_OK if existed else status.HTTP_201_CREATED
     return photo

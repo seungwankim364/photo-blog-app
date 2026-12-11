@@ -50,12 +50,20 @@ npm run dev
 | Method and path | What it does |
 |---|---|
 | `POST /photos` | Upload a JPEG, HEIC or PNG (multipart field `file`). Saves the original, reads EXIF, returns the photo |
-| `GET /photos` | Photos newest first by date taken. `limit` (default 50, max 200) and `offset` |
+| `GET /photos` | Photos newest first by date taken. Published only, unless `status` is `processing`, `review`, `rejected` or `all`. Also `category`, `limit` (default 50, max 200) and `offset` |
+| `GET /photos/review` | Photos waiting for review (`processing` and `review`), oldest upload first, with their crops |
+| `POST /photos/{id}/approve` | `category` (optional, keeps the model's) and `crop_id` (null = straightened, uncropped). Publishes it |
+| `POST /photos/{id}/reject` | Optional `note`. Keeps it off the blog |
 | `GET /photos/{id}` | One photo with every EXIF tag (`exif_raw`) |
-| `GET /photos/{id}/file` | The image. `size=original` (default), `display` (2048px JPEG) or `thumb` (640px JPEG). With S3 storage: a 307 redirect to a short-lived presigned URL |
+| `GET /photos/{id}/file` | The image. `size=original` (default), `display` (2048px JPEG) or `thumb` (640px JPEG). Once published, `display` and `thumb` are the chosen crop (or the straightened photo). With S3 storage: a 307 redirect to a short-lived presigned URL |
 | `POST /uploads` | S3 only. `filename`, `content_type`, `size_bytes` in, a presigned PUT URL out (5 minutes, one file) |
 | `POST /uploads/complete` | `key`, `filename`. Reads the uploaded file, checks it and creates the photo. 201 new, 200 already done |
-| `DELETE /photos/{id}` | Deletes the row and the file |
+| `PUT /photos/{id}/category` | `category` in. Sets it by hand; the classifier learns from these. Moving into or out of architecture straightens it again |
+| `POST /photos/{id}/analyze` | Classify again (202). 503 when the queue can't be reached |
+| `GET /photos/{id}/straight/file` | The straightened photo. Same `size` values, default `display` |
+| `GET /photos/{id}/crops/{crop_id}/file` | One suggested 4:5 crop. Same `size` values, default `display` |
+| `POST /photos/{id}/edit` | Straighten and crop again, replacing the old suggestions (202) |
+| `DELETE /photos/{id}` | Deletes the row, the original, the edits and every resized copy |
 
 | `POST /posts` | Create a post: `title`, optional `slug`, `body`, `published`, `photos` (in order, each with an optional `caption`) |
 | `GET /posts` | Published posts, newest first. `include_drafts=true` adds drafts |
@@ -73,6 +81,58 @@ The file type is checked from the content, not the name or the browser's content
 
 `display` and `thumb` are made the first time they're requested and saved under `UPLOAD_DIR/variants/`. They're rotated upright, always JPEG (so HEIC shows in every browser) and carry no EXIF, so no GPS location leaks through them.
 
+## Upload worker
+
+```bash
+cd apps/api && source .venv/bin/activate
+python -m app.workers.upload_worker
+```
+
+S3 puts a message in `photoblog-uploads` for every new file under `originals/`. The worker pulls messages (long polling), creates the photo with the same code as `POST /uploads/complete`, and deletes the message. A message that comes twice, or a photo the API already made, never becomes a second photo. Rejected files (too big, not an image, already gone) are deleted with their message. Anything unexpected leaves the message in the queue, so it comes back and, after 5 tries, goes to the DLQ. On SIGTERM or Ctrl+C it finishes the current batch and exits.
+
+The worker uses the same settings as the API (database, storage) plus the SQS ones below, so it needs the same env vars, `STORAGE_BACKEND=s3` included.
+
+## Analyze worker (CLIP)
+
+```bash
+pip install -e '.[ml]'          # torch and open_clip, once (large)
+python -m app.workers.analyze_worker
+```
+
+The upload worker passes every new photo to `photoblog-analyze`. The analyze worker makes a CLIP embedding (512 numbers) and picks a category: architecture, nature, art or daily.
+
+- **Zero-shot** at first: the photo is compared with a few sentences per category ("architecture photography", "a landscape photo" ...)
+- **k-NN on my labels** once I've set at least `KNN_MIN_EXAMPLES` categories by hand (from two or more categories): the closest labeled photos vote. The more I correct, the more it follows my taste
+- A category I set myself (`PUT /photos/{id}/category`) is never overwritten. `POST /photos/{id}/analyze` sends a photo through again
+
+The first start downloads the CLIP weights to the Hugging Face cache. Every start loads them (a few seconds, about 1 GB of memory). That's why analysis is its own worker, and why the API never loads the model.
+
+## Crop worker (straighten and crop)
+
+```bash
+pip install -e '.[ml]'        # includes OpenCV
+python -m app.workers.crop_worker
+```
+
+After the category is set, the analyze worker passes the photo to `photoblog-crop`. The crop worker:
+
+1. **Straightens.** Finds the near-vertical lines (LSD) and rotates by their median lean, up to 10°. For architecture it also corrects keystone (looking up at a building): it finds where the verticals meet and tilts the image plane back by that angle, up to 25°, using the 35 mm focal length from EXIF (26 mm if missing). Then it cuts the largest rectangle with no empty corners. Geometry only, colors are never touched. A photo with too few lines, or already straight, is left as it is.
+2. **Suggests three 4:5 crops.** Every window at 4 sizes on a 9 × 7 grid gets a score from symmetry, how close the vanishing point is to the center, how evenly lines fill the frame, foreground framing at the edges and size. The weights depend on the category. The best three that overlap less than 70% are kept.
+
+Results go to `edited/{id}/straight.jpg` and `edited/{id}/crop-{1,2,3}.jpg` (JPEG quality 95) and the `photo_crops` table, with each crop's scores. Like the other workers it skips a photo that's already done; `POST /photos/{id}/edit` forces it.
+
+OpenCV is loaded only inside the worker, so the API doesn't need it.
+
+## Review
+
+Every new photo goes `processing` → `review` (when the crop worker is done) → `published` or `rejected`. Only published photos show in the gallery and the post editor. Photos that existed before this step were set to published by the migration.
+
+On `/review` I pick the category and one of the three crops (or none), then approve or reject. Approving makes the category one of my labels, so k-NN uses it from the next photo on. Moving a photo into or out of architecture first straightens it again, since keystone correction depends on it.
+
+Each decision is a row in `reviews`: what the model guessed (category, method, confidence), what I chose, the roll and keystone angles, which crop rank I took, and every suggestion with its scores. Later edits or new decisions never change an old row. That table is the training data for tuning the crop weights later.
+
+A photo the workers never finished (local folder, a worker that was down) still shows in review, so it can be approved by hand.
+
 ## Web pages
 
 | Path | What |
@@ -81,8 +141,9 @@ The file type is checked from the content, not the name or the browser's content
 | `/posts/{slug}` | A post: text, then each photo with its caption and EXIF line |
 | `/posts/new`, `/posts/{slug}/edit` | Write or edit a post, choose and order its photos |
 | `/` | Photo gallery, newest first by date taken |
-| `/photos/{id}` | One photo with its EXIF card, link to the original, delete |
+| `/photos/{id}` | One photo with its EXIF card, category, the straightened version and suggested crops, link to the original, delete |
 | `/upload` | Upload one or more photos |
+| `/review` | Photos waiting for me: pick a category and a crop, approve or reject |
 | `/status` | API, database and pgvector check |
 
 The browser never calls the API directly. `/api/photos/...` and `/api/posts/...` in the web app forward to the API's `/photos/...` and `/posts/...`, so the API can stay private inside the cluster later.
@@ -98,6 +159,14 @@ The browser never calls the API directly. `/api/photos/...` and `/api/posts/...`
 | `S3_BUCKET` | api | `photoblog-originals` |
 | `S3_ENDPOINT_URL` | api | empty = real AWS, `http://localhost:4566` for LocalStack |
 | `AWS_REGION` | api | `ap-northeast-2` |
+| `SQS_QUEUE_NAME` | worker | `photoblog-uploads` |
+| `SQS_ENDPOINT_URL` | worker | empty = real AWS, `http://localhost:4566` for LocalStack |
+| `SQS_WAIT_SECONDS` | worker | `20` (long polling) |
+| `ANALYZE_QUEUE_NAME` | workers | `photoblog-analyze` |
+| `CROP_QUEUE_NAME` | analyze and crop workers, API | `photoblog-crop` |
+| `CLIP_MODEL`, `CLIP_PRETRAINED` | analyze worker | `ViT-B-32`, `laion2b_s34b_b79k` |
+| `KNN_K`, `KNN_MIN_EXAMPLES` | analyze worker | `7`, `8` |
+| `HF_HOME` | analyze worker | where the CLIP weights are cached (~600 MB) |
 | `UPLOAD_URL_TTL_SECONDS` | api | `300` |
 | `DOWNLOAD_URL_TTL_SECONDS` | api | `3600` |
 | `MAX_UPLOAD_MB` | api | `30` |
