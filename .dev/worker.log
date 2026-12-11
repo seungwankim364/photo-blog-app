@@ -1,2 +1,5 @@
 2026-12-11 11:45:51,380 INFO botocore.credentials: Found credentials in environment variables.
 2026-12-11 11:45:51,542 INFO upload_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-uploads
+2026-12-11 15:55:48,245 INFO upload_worker: stopping after the cur2026-12-11 15:55:48,276 INFO upload_worker: stopping after the current batch
+2026-12-11 15:55:48,734 INFO upload_worker: stopped
+r: stopped

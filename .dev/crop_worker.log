@@ -1,2 +1,154 @@
 2026-12-11 11:45:51,392 INFO botocore.credentials: Found credentials in environment variables.
 2026-12-11 11:45:51,546 INFO crop_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-crop
+2026-12-11 11:51:45,071 INFO crop_worker: photo 7ac630bd-51a6-4df5-a64a-90b5fe97314b: roll 3.29, pitch 13.75, 3 crops in 2058 ms
+/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/app/services/editing.py:88: SAWarning: DELETE statement o2026-12-11 11:51:47,430 INFO crop_worker: photo 7ac630bd-51a6-4df5-a64a-90b5fe97314b: roll 3.29, pitch 13.75, 3 crops in 2235 ms
+2026-12-11 11:53:48,329 INFO crop_worker: photo 7ac630bd-51a6-4df5-a64a-90b5fe97314b: roll 3.29, pitch 13.75, 3 crops in 2108 ms
+2026-12-11 15:55:48,274 INFO crop_worker: stopping after the current batch
+2026-12-11 15:55:48,732 INFO crop_worker: stopped
+hoto-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 2113, in _exec_insertmany_context
+    dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~^
+        cursor,
+        ^^^^^^^
+    ...<2 lines>...
+        context,
+        ^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "uq_photo_crops_rank"
+DETAIL:  Key (photo_id, rank)=(7ac630bd-51a6-4df5-a64a-90b5fe97314b, 1) already exists.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/app/workers/base.py", line 67, in run_once
+    self.handle(message["Body"], session)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/app/workers/crop_worker.py", line 41, in handle
+    edit_photo(session, self.storage, photo, force=force)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/app/services/editing.py", line 65, in edit_photo
+    session.commit()
+    ~~~~~~~~~~~~~~^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 2177, in commit
+    trans.commit(_to_root=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction.commit>", line 2, in commit
+    return target(fn, self, _to_root=_to_root)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 1412, in commit
+    self._prepare_impl()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._prepare_impl>", line 2, in _prepare_impl
+    return target(fn, self)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 1386, in _prepare_impl
+    self.session.flush()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 4626, in flush
+    self._flush(objects)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "<sqlalchemy generated warned() wrapper for sqlalchemy.orm.session.Session._flush>", line 2, in _flush
+    return target(fn, self, objects=objects)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+    return fn(*args, **kwargs)  # type: ignore[no-any-return]
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 4769, in _flush
+    with util.safe_reraise():
+         ~~~~~~~~~~~~~~~~~^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 4730, in _flush
+    flush_context.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/unitofwork.py", line 467, in execute
+    rec.execute(self)
+    ~~~~~~~~~~~^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/unitofwork.py", line 643, in execute
+    util.preloaded.orm_persistence._save_obj(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.mapper,
+        ^^^^^^^^^^^^
+        uow.states_for_mapper_hierarchy(self.mapper, False, False),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        uow,
+        ^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/persistence.py", line 92, in _save_obj
+    _emit_insert_statements(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        base_mapper,
+        ^^^^^^^^^^^^
+    ...<3 lines>...
+        insert,
+        ^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/persistence.py", line 1160, in _emit_insert_statements
+    result = connection.execute(
+        statement, multiparams, execution_options=execution_options
+    )
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1494, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/sql/elements.py", line 534, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<9 lines>...
+        param_dict=param_dict,
+    )
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1866, in _execute_context
+    return self._exec_insertmany_context(dialect, context)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 2130, in _exec_insertmany_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e,
+        ^^
+    ...<4 lines>...
+        is_sub_exec=True,
+        ^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 2113, in _exec_insertmany_context
+    dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~^
+        cursor,
+        ^^^^^^^
+    ...<2 lines>...
+        context,
+        ^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+sqlalchemy.exc.IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "uq_photo_crops_rank"
+DETAIL:  Key (photo_id, rank)=(7ac630bd-51a6-4df5-a64a-90b5fe97314b, 1) already exists.
+[SQL: INSERT INTO photo_crops (photo_id, rank, storage_key, x, y, w, h, score, scores) VALUES (%(photo_id)s::UUID, %(rank)s::INTEGER, %(storage_key)s::VARCHAR, %(x)s::INTEGER, %(y)s::INTEGER, %(w)s::INTEGER, %(h)s::INTEGER, %(score)s, %(scores)s::JSONB) RETURNING photo_crops.id, photo_crops.created_at]
+[parameters: {'photo_id': UUID('7ac630bd-51a6-4df5-a64a-90b5fe97314b'), 'rank': 1, 'storage_key': 'edited/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crop-1.jpg', 'x': 0, 'y': 102, 'w': 2716, 'h': 3391, 'score': 0.7444, 'scores': Jsonb({'symmetry': 0.813, 'center': 0.5,  ... (78 chars))}]
+(Background on this error at: https://sqlalche.me/e/21/gkpj)
+2026-12-11 15:55:48,226 INFO crop_worker: stopping after the current batch
+2026-12-11 15:55:48,272 INFO crop_worker: stopping after the current batch
+2026-12-11 15:55:48,732 INFO crop_worker: stopped

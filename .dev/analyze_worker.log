@@ -12,4 +12,9 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 2026-12-11 11:45:57,215 INFO open_clip.factory: Parsing tokenizer identifier. Schema: None, Identifier: ViT-B-32
 2026-12-11 11:45:57,215 INFO open_clip.factory: Attempting to load config from built-in: ViT-B-32
 2026-12-11 11:45:57,215 INFO open_clip.factory: Using default SimpleTokenizer.
-2026-12-11 11:45:57,259 INFO analyze_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-analyze
+2026-12-11 2026-12-11 15:55:48,275 INFO analyze_worker: stopping after the current batch
+2026-12-11 15:55:48,735 INFO analyze_worker: stopped
+lyze
+2026-12-11 15:55:48,206 INFO analyze_worker: stopping after the current batch
+2026-12-11 15:55:48,272 INFO analyze_worker: stopping after the current batch
+2026-12-11 15:55:48,735 INFO analyze_worker: stopped
