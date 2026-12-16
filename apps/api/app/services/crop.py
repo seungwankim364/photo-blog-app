@@ -77,6 +77,24 @@ def suggest_crops(rgb: np.ndarray, category: str | None, keep: int = 3) -> list[
     return picked
 
 
+def score_boxes(rgb: np.ndarray, category: str | None, boxes: list[tuple[int, int, int, int]]) -> list[CropCandidate]:
+    """The same rule scores for crops chosen elsewhere (by the compose agent), so
+    every suggestion is stored with comparable numbers."""
+    h, w = rgb.shape[:2]
+    s = min(1.0, ANALYSIS_SIZE / max(h, w))
+    gray = cv2.cvtColor(cv2.resize(rgb, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2GRAY)
+    edges = cv2.Canny(gray, 60, 160).astype(np.float32) / 255.0
+    vp = _vanishing_point(gray)
+    weights = WEIGHTS.get(category or "", WEIGHTS["daily"])
+    base_h = min(h, w / RATIO)
+    out = []
+    for x, y, cw, ch in boxes:
+        parts = _score(edges, (int(x * s), int(y * s), max(1, int(cw * s)), max(1, int(ch * s))), vp, ch / base_h)
+        total = sum(weights[k] * v for k, v in parts.items())
+        out.append(CropCandidate(x=x, y=y, w=cw, h=ch, score=round(total, 4), scores={k: round(v, 3) for k, v in parts.items()}))
+    return out
+
+
 def _score(edges: np.ndarray, box: tuple[int, int, int, int], vp: tuple[float, float] | None, scale: float) -> dict[str, float]:
     x, y, w, h = box
     crop = edges[y:y + h, x:x + w]

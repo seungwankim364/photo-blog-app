@@ -47,7 +47,7 @@ def test_new_upload_waits_for_review(client):
     assert photo["id"] not in ids(client.get("/photos", params={"limit": 200}))
 
 
-def test_crop_worker_moves_it_to_review(client, storage):
+def test_compose_stage_moves_it_to_review(client, storage):
     assert edited_photo(client, storage)["status"] == "review"
 
 
@@ -166,7 +166,7 @@ def test_moving_into_architecture_straightens_again(client, storage, monkeypatch
     client.put(f"/photos/{photo['id']}/category", json={"category": "nature"})  # keystone still off
     assert sent == []
     client.put(f"/photos/{photo['id']}/category", json={"category": "architecture"})
-    assert sent == [("photoblog-crop", photo["id"], {"force": True})]
+    assert sent == [("photoblog-straighten", photo["id"], {"force": True})]
 
 
 def test_category_on_an_unedited_photo_sends_nothing(client, monkeypatch):

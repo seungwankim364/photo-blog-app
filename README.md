@@ -62,7 +62,7 @@ npm run dev
 | `POST /photos/{id}/analyze` | Classify again (202). 503 when the queue can't be reached |
 | `GET /photos/{id}/straight/file` | The straightened photo. Same `size` values, default `display` |
 | `GET /photos/{id}/crops/{crop_id}/file` | One suggested 4:5 crop. Same `size` values, default `display` |
-| `POST /photos/{id}/edit` | Straighten and crop again, replacing the old suggestions (202) |
+| `POST /photos/{id}/edit` | Straighten and compose again, replacing the old suggestions (202) |
 | `DELETE /photos/{id}` | Deletes the row, the original, the edits and every resized copy |
 
 | `POST /posts` | Create a post: `title`, optional `slug`, `body`, `published`, `photos` (in order, each with an optional `caption`) |
@@ -107,25 +107,45 @@ The upload worker passes every new photo to `photoblog-analyze`. The analyze wor
 
 The first start downloads the CLIP weights to the Hugging Face cache. Every start loads them (a few seconds, about 1 GB of memory). That's why analysis is its own worker, and why the API never loads the model.
 
-## Crop worker (straighten and crop)
+## Straighten and compose workers (agents)
 
 ```bash
 pip install -e '.[ml]'        # includes OpenCV
-python -m app.workers.crop_worker
+python -m app.workers.straighten_worker
+python -m app.workers.compose_worker
 ```
 
-After the category is set, the analyze worker passes the photo to `photoblog-crop`. The crop worker:
+After the category is set, the analyze worker passes the photo to `photoblog-straighten`, then the straighten worker passes it to `photoblog-compose`. Each stage has an agent on Bedrock when `BEDROCK_MODEL_ID` is set, and falls back to rule-based code when it isn't, or when Bedrock fails.
 
-1. **Straightens.** Finds the near-vertical lines (LSD) and rotates by their median lean, up to 10°. For architecture it also corrects keystone (looking up at a building): it finds where the verticals meet and tilts the image plane back by that angle, up to 25°, using the 35 mm focal length from EXIF (26 mm if missing). Then it cuts the largest rectangle with no empty corners. Geometry only, colors are never touched. A photo with too few lines, or already straight, is left as it is.
-2. **Suggests three 4:5 crops.** Every window at 4 sizes on a 9 × 7 grid gets a score from symmetry, how close the vanishing point is to the center, how evenly lines fill the frame, foreground framing at the edges and size. The weights depend on the category. The best three that overlap less than 70% are kept.
+**The agents decide, the code edits.** A model only returns numbers and a one-line reason. Every pixel comes from our code working on the original, so colors are never changed.
 
-Results go to `edited/{id}/straight.jpg` and `edited/{id}/crop-{1,2,3}.jpg` (JPEG quality 95) and the `photo_crops` table, with each crop's scores. Like the other workers it skips a photo that's already done; `POST /photos/{id}/edit` forces it.
+1. **Straighten agent.** Line detection makes a first guess (roll from horizontal and vertical lines; keystone from where the verticals meet, architecture only). The agent tries a correction on a 1024 px preview, looks at it with a level grid on top plus line measurements, adjusts, and finishes, usually in 2 or 3 tries. Roll is limited to ±10°, keystone to ±25°. The full-size photo is then warped and cut to the largest rectangle with no empty corners.
+2. **Compose agent.** Looks at the straightened photo with a 10% ruler, gives three crops in percent, sees each as an exact 4:5 crop, adjusts, and finishes with a reason for each. The crops are also scored by the rules (symmetry, center, fill, framing, size) so both can be compared.
+3. **Classify agent** (in the analyze worker). Only when CLIP is less sure than `CLASSIFY_LLM_BELOW`. A small, fast model looks at the photo and picks the category.
 
-OpenCV is loaded only inside the worker, so the API doesn't need it.
+Without agents: straighten uses line detection alone, compose the rule-based crop search (every 4:5 window at 4 sizes on a 9 × 7 grid, the best three that overlap less than 70%).
+
+Results go to `edited/{id}/straight.jpg` and `edited/{id}/crop-{1,2,3}.jpg` (JPEG quality 95) and the `photo_crops` table, with each crop's reason and who picked it. `photos.agent_log` keeps what each agent did: model, tool calls, tokens and reason. Like the other workers they skip a photo that's already done; `POST /photos/{id}/edit` forces both stages.
+
+OpenCV is loaded only inside the workers, so the API doesn't need it.
+
+### Trying the agents on a photo
+
+```bash
+export BEDROCK_PROFILE=photoblog-bedrock
+export BEDROCK_MODEL_ID=global.anthropic.claude-sonnet-4-6
+python scripts/try_agents.py ~/Pictures/otaru.jpg --category architecture
+```
+
+Writes the original, the rules' result, the agent's result (all with a level grid) and the agent's crops to `agent-runs/<name>/`, with `log.json`. Nothing goes to the database or S3.
+
+### Tests
+
+Agent tests use a scripted model (`tests/fake_model.py`) and never call Bedrock, even when `BEDROCK_MODEL_ID` is set in the shell. One test sends every request through botocore's own Converse schema, so a malformed request fails locally. `tests/photos/` holds real photos as regression tests: the first one (a snowy storefront shot looking up) is the photo the first version rotated by 2.7° while it was level.
 
 ## Review
 
-Every new photo goes `processing` → `review` (when the crop worker is done) → `published` or `rejected`. Only published photos show in the gallery and the post editor. Photos that existed before this step were set to published by the migration.
+Every new photo goes `processing` → `review` (when the compose worker is done) → `published` or `rejected`. Only published photos show in the gallery and the post editor. Photos that existed before this step were set to published by the migration.
 
 On `/review` I pick the category and one of the three crops (or none), then approve or reject. Approving makes the category one of my labels, so k-NN uses it from the next photo on. Moving a photo into or out of architecture first straightens it again, since keystone correction depends on it.
 
@@ -163,7 +183,14 @@ The browser never calls the API directly. `/api/photos/...` and `/api/posts/...`
 | `SQS_ENDPOINT_URL` | worker | empty = real AWS, `http://localhost:4566` for LocalStack |
 | `SQS_WAIT_SECONDS` | worker | `20` (long polling) |
 | `ANALYZE_QUEUE_NAME` | workers | `photoblog-analyze` |
-| `CROP_QUEUE_NAME` | analyze and crop workers, API | `photoblog-crop` |
+| `STRAIGHTEN_QUEUE_NAME` | analyze and straighten workers, API | `photoblog-straighten` |
+| `COMPOSE_QUEUE_NAME` | straighten and compose workers | `photoblog-compose` |
+| `BEDROCK_MODEL_ID` | straighten and compose workers | empty (agents off) |
+| `BEDROCK_FAST_MODEL_ID` | analyze worker | empty (falls back to `BEDROCK_MODEL_ID`) |
+| `BEDROCK_PROFILE` | workers, locally | empty (default credential chain, Pod Identity on EKS) |
+| `BEDROCK_REGION` | workers | `ap-northeast-2` |
+| `AGENT_MAX_TURNS` | workers | `6` |
+| `CLASSIFY_LLM_BELOW` | analyze worker | `0.6` |
 | `CLIP_MODEL`, `CLIP_PRETRAINED` | analyze worker | `ViT-B-32`, `laion2b_s34b_b79k` |
 | `KNN_K`, `KNN_MIN_EXAMPLES` | analyze worker | `7`, `8` |
 | `HF_HOME` | analyze worker | where the CLIP weights are cached (~600 MB) |

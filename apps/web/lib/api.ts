@@ -36,7 +36,7 @@ export type Photo = {
   // "model": the analyze worker guessed it. "me": I set it, so it's a k-NN example.
   category_source: "model" | "me" | null;
   category_confidence: number | null;
-  category_method: "knn" | "zero_shot" | null;
+  category_method: "knn" | "zero_shot" | "llm" | null;
   status: Status;
   // What the blog shows: this crop, or the straightened photo when there's none.
   chosen_crop: Crop | null;
@@ -54,13 +54,20 @@ export type Crop = {
   h: number;
   score: number;
   scores: Record<string, number>;
+  reason: string | null; // from the compose agent
+  method: "agent" | "rules";
 };
+
+// One agent's record for a photo. Only the fields the pages show.
+export type AgentEntry = { reason?: string; error?: string; turns?: number; model?: string };
 
 export type PhotoDetail = Photo & {
   exif_raw: Record<string, unknown>;
   roll_deg: number | null;
   pitch_deg: number | null;
   edited_at: string | null;
+  straighten_method: "agent" | "rules" | null;
+  agent_log: { classify?: AgentEntry; straighten?: AgentEntry; compose?: AgentEntry };
   crops: Crop[];
 };
 

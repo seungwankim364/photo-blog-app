@@ -65,8 +65,9 @@ export default function ReviewCard({ photo }: { photo: PhotoDetail }) {
   const working = photo.status === "processing";
   const guess =
     photo.category_source === "model" && photo.category_confidence != null
-      ? `${photo.category} guessed, ${Math.round(photo.category_confidence * 100)}%`
+      ? `${photo.category} guessed${photo.category_method === "llm" ? " by the AI" : ""}, ${Math.round(photo.category_confidence * 100)}%`
       : null;
+  const straightened = photo.agent_log?.straighten;
 
   return (
     <article className="review-card">
@@ -74,6 +75,13 @@ export default function ReviewCard({ photo }: { photo: PhotoDetail }) {
         <Link href={`/photos/${photo.id}`}>{photo.original_filename}</Link>
         {working && <span className="badge">workers not done</span>}
       </header>
+      {photo.edited_at && (
+        <p className="muted review-note">
+          {photo.straighten_method === "agent" ? "Straightened by the AI" : "Straightened by line detection"}: rotation{" "}
+          {Number(photo.roll_deg ?? 0).toFixed(1)}°, keystone {Number(photo.pitch_deg ?? 0).toFixed(1)}°
+          {straightened?.reason ? `. ${straightened.reason}` : ""}
+        </p>
+      )}
 
       <div className="review-choices">
         {photo.crops.map((crop) => (
@@ -81,7 +89,11 @@ export default function ReviewCard({ photo }: { photo: PhotoDetail }) {
             <input type="radio" name={`crop-${photo.id}`} checked={cropId === crop.id} onChange={() => setCropId(crop.id)} />
             {/* eslint-disable-next-line @next/next/no-img-element -- the API already serves sized JPEGs */}
             <img src={cropSrc(photo.id, crop.id, "thumb")} alt={`Crop ${crop.rank}`} />
-            <span>#{crop.rank}, {crop.score.toFixed(2)}</span>
+            <span>
+              #{crop.rank}
+              {crop.method === "agent" ? "" : `, ${crop.score.toFixed(2)}`}
+            </span>
+            {crop.reason && <small className="crop-reason">{crop.reason}</small>}
           </label>
         ))}
         <label className={cropId === NO_CROP ? "picked" : undefined}>

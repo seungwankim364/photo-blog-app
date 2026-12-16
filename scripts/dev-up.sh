@@ -39,6 +39,9 @@ export S3_ENDPOINT_URL=http://localhost:4566
 export SQS_ENDPOINT_URL=http://localhost:4566
 export AWS_ACCESS_KEY_ID=test
 export AWS_SECRET_ACCESS_KEY=test
+export BEDROCK_PROFILE=localstack
+export BEDROCK_MODEL_ID=global.anthropic.claude-sonnet-4-6
+export BEDROCK_FAST_MODEL_ID=global.anthropic.claude-haiku-4-5-20251001-v1:0
 nohup uvicorn app.main:app --reload --port 8000 > ../../.dev/api.log 2>&1 &
 echo $! > ../../.dev/api.pid
 
@@ -53,10 +56,15 @@ echo "Starting the analyze SQS worker queue..."
 nohup python -m app.workers.analyze_worker < /dev/null > ../../.dev/analyze_worker.log 2>&1 &
 echo $! > ../../.dev/analyze_worker.pid
 
-#run the crop_worker sqs
-echo "Starting the crop SQS worker queue..."
-nohup python -m app.workers.crop_worker < /dev/null > ../../.dev/crop_worker.log 2>&1 &
-echo $! > ../../.dev/crop_worker.pid
+#run the straighten_worker sqs
+echo "Starting the straighten SQS worker queue..."
+nohup python -m app.workers.straighten_worker < /dev/null > ../../.dev/straighten_worker.log 2>&1 &
+echo $! > ../../.dev/straighten_worker.pid
+
+#run the compose_worker sqs
+echo "Starting the compose SQS worker queue..."
+nohup python -m app.workers.compose_worker < /dev/null > ../../.dev/compose_worker.log 2>&1 &
+echo $! > ../../.dev/compose_worker.pid
 
 
 #run the frontend server in the background

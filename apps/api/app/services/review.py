@@ -64,7 +64,8 @@ def _record(photo: Photo, decision: str, category, crop, note: str | None = None
         crop_rank=crop.rank if crop else None,
         crop_box={"x": crop.x, "y": crop.y, "w": crop.w, "h": crop.h} if crop else None,
         suggestions=[
-            {"rank": c.rank, "x": c.x, "y": c.y, "w": c.w, "h": c.h, "score": float(c.score), "scores": c.scores}
+            {"rank": c.rank, "x": c.x, "y": c.y, "w": c.w, "h": c.h, "score": float(c.score), "scores": c.scores,
+             "method": c.method, "reason": c.reason}
             for c in photo.crops
         ],
         note=note,

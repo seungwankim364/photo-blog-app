@@ -38,11 +38,14 @@ export default function Edits({ photo }: { photo: PhotoDetail }) {
       {error && <p className="status-error">{error}</p>}
 
       {!photo.edited_at ? (
-        <p className="muted">Not straightened yet. The crop worker picks it up after the category is set.</p>
+        <p className="muted">Not edited yet. The straighten and compose workers pick it up after the category is set.</p>
       ) : (
         <>
           <p className="muted">
-            Rotation {degrees(photo.roll_deg)}, keystone {degrees(photo.pitch_deg)}
+            Rotation {degrees(photo.roll_deg)}, keystone {degrees(photo.pitch_deg)}, by{" "}
+            {photo.straighten_method === "agent" ? "the AI" : "line detection"}
+            {photo.agent_log?.straighten?.reason ? `. ${photo.agent_log.straighten.reason}` : ""}
+            {photo.agent_log?.straighten?.error ? ` (the AI failed: ${photo.agent_log.straighten.error})` : ""}
           </p>
           <div className="edits-grid">
             <figure>
@@ -57,8 +60,9 @@ export default function Edits({ photo }: { photo: PhotoDetail }) {
                   <img src={cropSrc(photo.id, crop.id, "thumb")} alt={`Crop ${crop.rank}`} />
                 </a>
                 <figcaption title={Object.entries(crop.scores).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ")}>
-                  #{crop.rank}, score {crop.score.toFixed(2)}
+                  #{crop.rank}, {crop.method === "agent" ? "AI" : `score ${crop.score.toFixed(2)}`}
                   {photo.chosen_crop?.id === crop.id && " (on the blog)"}
+                  {crop.reason && <span className="crop-reason">{crop.reason}</span>}
                 </figcaption>
               </figure>
             ))}

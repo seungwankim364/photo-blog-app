@@ -19,6 +19,8 @@ class CropOut(BaseModel):
     h: int
     score: float
     scores: dict[str, float]
+    reason: str | None  # from the compose agent
+    method: str  # "agent" or "rules"
 
 
 class PhotoOut(BaseModel):
@@ -59,6 +61,9 @@ class PhotoDetail(PhotoOut):
     roll_deg: float | None
     pitch_deg: float | None
     edited_at: datetime | None
+    straighten_method: str | None  # "agent" or "rules"
+    # What each agent did: model, tool calls, tokens and its reason.
+    agent_log: dict
     crops: list[CropOut]
 
 

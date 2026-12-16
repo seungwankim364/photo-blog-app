@@ -27,9 +27,24 @@ class Settings(BaseSettings):
     sqs_endpoint_url: str | None = None
     # How long one receive call waits for messages (long polling, max 20).
     sqs_wait_seconds: int = 20
-    # Next stages of the pipeline, one queue each: upload -> analyze -> crop.
+    # Next stages of the pipeline, one queue each:
+    # upload -> analyze (category) -> straighten -> compose (crops) -> my review.
     analyze_queue_name: str = "photoblog-analyze"
-    crop_queue_name: str = "photoblog-crop"
+    straighten_queue_name: str = "photoblog-straighten"
+    compose_queue_name: str = "photoblog-compose"
+
+    # Agents on Bedrock. Empty model id: agents off, the rule-based code does the
+    # edits (tests, and anyone without Bedrock access).
+    bedrock_model_id: str = ""  # straighten and compose, e.g. global.anthropic.claude-sonnet-4-6
+    bedrock_fast_model_id: str = ""  # classify when CLIP is unsure, e.g. a Haiku model
+    bedrock_region: str = "ap-northeast-2"
+    # A named AWS profile for Bedrock only. Locally S3 and SQS use LocalStack's fake
+    # keys from the environment, so Bedrock needs its own credentials. Empty on EKS:
+    # the worker's Pod Identity role is used.
+    bedrock_profile: str | None = None
+    agent_max_turns: int = 6  # tool calls per agent before falling back to the rules
+    # Ask the LLM about the category only when CLIP is less sure than this.
+    classify_llm_below: float = 0.6
 
     # CLIP model for embeddings. Weights (~600 MB) download on first use to the
     # Hugging Face cache (HF_HOME), so set that to a volume in containers.

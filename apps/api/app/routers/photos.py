@@ -115,7 +115,7 @@ def set_category(
     session.commit()
     if restraighten:
         # Best effort: if the queue is down, "Edit again" on the photo page does the same.
-        queues.enqueue(settings.crop_queue_name, photo.id, force=True)
+        queues.enqueue(settings.straighten_queue_name, photo.id, force=True)
     session.refresh(photo)
     return photo
 
@@ -214,8 +214,8 @@ def get_crop_file(
 def reedit(photo_id: uuid.UUID, session: Session = Depends(get_session)) -> dict:
     """Straighten and crop again, replacing the earlier suggestions."""
     _get_or_404(session, photo_id)
-    if not queues.enqueue(settings.crop_queue_name, photo_id, force=True):
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "crop queue is not reachable")
+    if not queues.enqueue(settings.straighten_queue_name, photo_id, force=True):
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "straighten queue is not reachable")
     return {"queued": True}
 
 

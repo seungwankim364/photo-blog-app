@@ -63,7 +63,8 @@ export default function CategoryPicker({ photo }: { photo: Photo }) {
 function describe(photo: Photo): string {
   if (photo.category_source === "me") return "Set by me, used as a training example.";
   if (!photo.category) return "Waiting for the analyze worker.";
-  const how = photo.category_method === "knn" ? "from my labels" : "from CLIP";
+  const how =
+    photo.category_method === "knn" ? "from my labels" : photo.category_method === "llm" ? "by the AI (CLIP was unsure)" : "from CLIP";
   const sure = photo.category_confidence == null ? "" : `, ${Math.round(photo.category_confidence * 100)}% sure`;
   return `Guessed ${how}${sure}.`;
 }
