@@ -1,40 +1,58 @@
-"""Compose agent: picks three 4:5 crops of the straightened photo around its subject,
-each with a reason, after looking at how they actually come out.
+"""Compose agent: picks up to three crops of the straightened photo, in the aspect
+ratio each one needs, and checks how they actually come out.
 
-The model gives boxes in percent of the photo. The code turns each into an exact
-4:5 crop that stays inside the photo, and shows the model the result.
+It works on the whole warped canvas (gray where there is no photo), so a crop can
+keep the top of a tower that a plain rectangle would have cut. The model gives
+boxes in percent; the code makes each one exactly the chosen ratio, keeps it
+inside the photo, refuses any crop with empty canvas in it, and shows the result.
 """
 
 from dataclasses import dataclass, field
 
+import cv2
 import numpy as np
 
 from app.agents.bedrock import ModelClient, Tool, ToolError, image, jpeg, run_agent, text
 from app.agents.preview import shrink, with_ruler
-from app.services.crop import RATIO
+from app.services.straighten import valid_fraction
 
-SYSTEM = """You crop photos for a photo blog, in the photographer's style. Every crop is \
-4:5 portrait. The code makes your box exactly 4:5 (keeping its center) and keeps it \
-inside the photo, then shows you the result.
+RATIOS = {"1:1": 1.0, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3, "5:4": 5 / 4, "4:3": 4 / 3, "3:2": 3 / 2}  # width / height
+MIN_SIDE = 0.2  # a crop smaller than 20% of the canvas's height and width is too small to publish
+MAX_OVERLAP = 0.7  # suggestions must differ: at most this much intersection over union
 
-The photographer's style:
-- the subject stays whole: never cut through the main subject (a door, a sign, a \
-person, the top of a building) unless the crop is clearly a detail of it
-- repetition filling the frame (bricks, windows, columns, trees)
-- centered one-point perspective when there is one (a corridor, a street, a bridge)
-- foreground framing (an arch, branches, a doorway at the edges)
-- clean edges: no half objects or distracting bits cut at the border
-- true verticals are already fixed; don't tilt anything
+SYSTEM = """You crop photos for a photo blog, in the photographer's style. The photo is \
+already straightened. The preview shows the whole straightened photo; gray areas are \
+empty canvas and can't be in a crop.
 
-Give boxes in percent of the photo (x, y = top-left corner, w, h = size). The ruler \
-lines in the preview are every 10%.
+The photographer's style, from his own before/after edits:
+- the subject is what the photo is about, and everything else goes: parked cars, a \
+passing bus, the road in front, a lamp post at the side. Cutting a lot of the photo \
+is normal when that is what it takes
+- a building he can fit whole stays whole and sits moderately centered, frontal, with \
+a little sky above it and its base line (a curb, a sidewalk) along the bottom. Not \
+crammed into a corner, nothing important cut (the top of a tower, a cross, a sign, a door)
+- a building too big to fit becomes its pattern: the window grid or columns filling \
+the frame edge to edge, no sky, no street
+- a corridor, aisle, road or tunnel of trees is shot down its middle: the vanishing \
+point on the vertical center line, both sides mirroring each other
+- clean and calm: no half objects or stray bits at the edges, no clutter
+- crop edges sit on the structure: along a beam, between two columns, at a ledge, \
+rather than through a window or an object
+- the ratio is chosen per photo. He crops close to square most often (1:1, 4:5, 5:4), \
+even from a wide or tall original; 3:4 or 2:3 when the subject is clearly tall, 4:3 or \
+3:2 when it is clearly wide. Options: 1:1, 4:5, 3:4, 2:3, 5:4, 4:3, 3:2
 
-Process: look at the photo, call preview_crops with three different crops, best first \
-(for example the whole scene, a tighter one on the subject, and a detail or a different \
-center), look at the results, adjust if something is cut badly, then call finish. Each \
-reason is one short sentence on why this crop works."""
+Give each box in percent of the canvas (x, y = top-left corner, w, h = size) with its \
+ratio. The code makes it exactly that ratio around the same center and keeps it inside \
+the canvas. The ruler lines in the preview are every 10%.
 
-MIN_SIDE = 0.2  # a crop smaller than 20% of the photo's height is too small to publish
+Process: look at the photo, call preview_crops with up to three crops, best first. \
+Make them different (for example the whole subject, a tighter one, and a detail or a \
+different ratio). Each preview shows the crop as it will be published. Check all four \
+edges of each: what does each edge run through? If something important is cut or the \
+edge is messy, move or resize the crop and preview again. Then call finish. For every \
+crop, say what each edge crosses (be honest; "cuts the cross on the left tower" is a \
+reason to change it, not to hide it), and one short sentence on why the crop works."""
 
 
 @dataclass
@@ -44,6 +62,8 @@ class CropChoice:
     w: int
     h: int
     reason: str
+    ratio: str = "4:5"
+    edges: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -53,8 +73,9 @@ class ComposeDecision:
     log: dict = field(default_factory=dict)
 
 
-def snap(box: dict, w: int, h: int) -> tuple[int, int, int, int]:
-    """A box in percent -> an exact 4:5 crop in pixels, inside the photo."""
+def snap(box: dict, w: int, h: int, ratio: float) -> tuple[int, int, int, int]:
+    """A box in percent -> a crop of exactly `ratio` (width / height) in pixels,
+    around the same center, inside the canvas."""
     try:
         x, y, bw, bh = (float(box[k]) / 100 for k in ("x", "y", "w", "h"))
     except (KeyError, TypeError, ValueError):
@@ -63,19 +84,28 @@ def snap(box: dict, w: int, h: int) -> tuple[int, int, int, int]:
         raise ToolError("w and h must be more than 0")
     cx, cy = (x + bw / 2) * w, (y + bh / 2) * h
     pw, ph = bw * w, bh * h
-    if pw / ph > RATIO:  # too wide: grow the height
-        ph = pw / RATIO
+    if pw / ph > ratio:  # too wide for the ratio: grow the height
+        ph = pw / ratio
     else:
-        pw = ph * RATIO
+        pw = ph * ratio
     if ph > h:
-        ph, pw = h, h * RATIO
+        ph, pw = h, h * ratio
     if pw > w:
-        pw, ph = w, w / RATIO
-    if ph < MIN_SIDE * h:
-        raise ToolError("that crop is too small; make it at least 20% of the photo's height")
+        pw, ph = w, w / ratio
+    if ph < MIN_SIDE * h and pw < MIN_SIDE * w:
+        raise ToolError("that crop is too small; make it at least 20% of the photo")
     left = min(max(cx - pw / 2, 0), w - pw)
     top = min(max(cy - ph / 2, 0), h - ph)
     return round(left), round(top), int(pw), int(ph)
+
+
+def _empty_sides(mask: np.ndarray, x: int, y: int, w: int, h: int) -> str:
+    """Which edges of a crop run into empty canvas, in words."""
+    strip = max(2, min(w, h) // 40)
+    sides = {"top": mask[y:y + strip, x:x + w], "bottom": mask[y + h - strip:y + h, x:x + w],
+             "left": mask[y:y + h, x:x + strip], "right": mask[y:y + h, x + w - strip:x + w]}
+    bad = [name for name, region in sides.items() if region.size and (region == 0).mean() > 0.001]
+    return ", ".join(bad) or "a corner"
 
 
 def _iou(a, b) -> float:
@@ -87,57 +117,94 @@ def _iou(a, b) -> float:
     return inter / (aw * ah + bw * bh - inter)
 
 
+def _overview(small: np.ndarray, boxes: list[tuple[int, int, int, int]], scale: float) -> np.ndarray:
+    """The canvas with each crop drawn as a numbered frame."""
+    out = small.copy()
+    colors = [(255, 70, 70), (70, 200, 255), (255, 210, 60)]
+    for i, (x, y, cw, ch) in enumerate(boxes):
+        p0 = (round(x / scale), round(y / scale))
+        p1 = (round((x + cw) / scale) - 1, round((y + ch) / scale) - 1)
+        cv2.rectangle(out, p0, p1, colors[i % 3], 3)
+        cv2.putText(out, str(i + 1), (p0[0] + 8, p0[1] + 32), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (0, 0, 0), 5, cv2.LINE_AA)
+        cv2.putText(out, str(i + 1), (p0[0] + 8, p0[1] + 32), cv2.FONT_HERSHEY_SIMPLEX, 1.1, colors[i % 3], 2, cv2.LINE_AA)
+    return out
+
+
 class ComposeAgent:
     def __init__(self, client: ModelClient, model_id: str, max_turns: int = 6):
         self.client, self.model_id, self.max_turns = client, model_id, max_turns
 
-    def decide(self, rgb: np.ndarray, *, category: str | None) -> ComposeDecision:
+    def decide(self, rgb: np.ndarray, *, category: str | None, mask: np.ndarray | None = None) -> ComposeDecision:
+        """rgb: the straightened canvas. mask: where the photo is on it (None: everywhere)."""
         h, w = rgb.shape[:2]
+        mask = np.full((h, w), 255, np.uint8) if mask is None else mask
         small = shrink(rgb)
-        sh, sw = small.shape[:2]
-        scale = w / sw
+        scale = w / small.shape[1]
 
-        def boxes(args: dict) -> list[tuple[tuple[int, int, int, int], str]]:
+        def boxes(args: dict, need_edges: bool = False) -> list[tuple[tuple[int, int, int, int], dict]]:
             crops = args.get("crops")
             if not isinstance(crops, list) or not 1 <= len(crops) <= 3:
                 raise ToolError("give one to three crops")
             out = []
-            for c in crops:
+            for i, c in enumerate(crops, start=1):
                 if not isinstance(c, dict):
-                    raise ToolError("each crop is an object with x, y, w, h and reason")
-                out.append((snap(c, w, h), str(c.get("reason", ""))[:300]))
+                    raise ToolError("each crop is an object with x, y, w, h, ratio and reason")
+                ratio = c.get("ratio", "4:5")
+                if ratio not in RATIOS:
+                    raise ToolError(f"crop {i}: ratio must be one of {', '.join(RATIOS)}")
+                box = snap(c, w, h, RATIOS[ratio])
+                if valid_fraction(mask, *box) < 0.998:
+                    raise ToolError(f"crop {i} reaches into the empty gray canvas at the {_empty_sides(mask, *box)}; "
+                                    "move it or make it smaller")
+                if need_edges:
+                    edges = c.get("edges")
+                    if not isinstance(edges, dict) or any(not str(edges.get(k, "")).strip()
+                                                          for k in ("top", "right", "bottom", "left")):
+                        raise ToolError(f"crop {i}: say what each edge (top, right, bottom, left) runs through")
+                out.append((box, c))
             return out
 
         def preview_crops(args: dict) -> list[dict]:
-            content = []
-            for i, ((x, y, cw, ch), _) in enumerate(boxes(args), start=1):
+            picked = boxes(args)
+            content = [text("Where the crops are:"), image(jpeg(_overview(small, [b for b, _ in picked], scale)))]
+            for i, ((x, y, cw, ch), c) in enumerate(picked, start=1):
                 pct = f"x {100 * x / w:.0f}%, y {100 * y / h:.0f}%, w {100 * cw / w:.0f}%, h {100 * ch / h:.0f}%"
-                content.append(text(f"Crop {i} as 4:5: {pct}"))
-                sx, sy, scw, sch = (round(v / scale) for v in (x, y, cw, ch))
-                content.append(image(jpeg(shrink(small[sy:sy + sch, sx:sx + scw], 512))))
+                content.append(text(f"Crop {i}, {c.get('ratio', '4:5')}, as published ({pct}):"))
+                content.append(image(jpeg(shrink(rgb[y:y + ch, x:x + cw], 768))))
             return content
 
         def finish(args: dict) -> None:
-            picked = boxes(args)
+            picked = boxes(args, need_edges=True)
             for i, (a, _) in enumerate(picked):
-                for b, _ in picked[i + 1:]:
-                    if _iou(a, b) > 0.9:
-                        raise ToolError("two crops are almost the same; make them different")
+                for j, (b, _) in enumerate(picked[i + 1:], start=i + 2):
+                    if _iou(a, b) > MAX_OVERLAP:
+                        raise ToolError(f"crops {i + 1} and {j} are nearly the same; make them different "
+                                        "(another size, center or ratio)")
             return None
 
-        box = {"type": "object", "properties": {k: {"type": "number"} for k in ("x", "y", "w", "h")}
-               | {"reason": {"type": "string"}}, "required": ["x", "y", "w", "h", "reason"]}
+        edge = {"type": "string"}
+        box = {"type": "object",
+               "properties": {**{k: {"type": "number"} for k in ("x", "y", "w", "h")},
+                              "ratio": {"type": "string", "enum": list(RATIOS)},
+                              "reason": {"type": "string"},
+                              "edges": {"type": "object", "properties": {k: edge for k in ("top", "right", "bottom", "left")}}},
+               "required": ["x", "y", "w", "h", "ratio", "reason"]}
         schema = {"type": "object", "properties": {"crops": {"type": "array", "items": box}}, "required": ["crops"]}
         tools = [
-            Tool("preview_crops", "See how up to three crops come out as exact 4:5 crops.", schema, preview_crops),
-            Tool("finish", "The final crops, best first.", schema, finish, final=True),
+            Tool("preview_crops", "See where up to three crops are and how each comes out.", schema, preview_crops),
+            Tool("finish", "The final crops, best first, each with what its four edges run through.", schema,
+                 finish, final=True),
         ]
         first = [
-            text(f"Category: {category or 'unknown'}. The photo is {w}x{h} pixels and already straightened."),
+            text(f"Category: {category or 'unknown'}. The canvas is {w}x{h} pixels; gray is empty."),
             image(jpeg(with_ruler(small))),
         ]
-        run = run_agent(self.client, self.model_id, SYSTEM, first, tools, self.max_turns)
+        run = run_agent(self.client, self.model_id, SYSTEM, first, tools, self.max_turns, max_tokens=1500)
         log = {"model": self.model_id, **run.summary()}
         if run.final is None:
             return ComposeDecision([], "rules", log)
-        return ComposeDecision([CropChoice(*b, reason=r) for b, r in boxes(run.final)], "agent", log)
+        return ComposeDecision(
+            [CropChoice(*b, reason=str(c.get("reason", ""))[:300], ratio=c.get("ratio", "4:5"),
+                        edges={k: str(c["edges"][k])[:200] for k in ("top", "right", "bottom", "left")})
+             for b, c in boxes(run.final, need_edges=True)],
+            "agent", log)

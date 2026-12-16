@@ -34,6 +34,7 @@ class Review(Base):
     # What the crop worker did, and which crop I took (rank 1 to 3, none = uncropped).
     roll_deg: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     pitch_deg: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    yaw_deg: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     crop_rank: Mapped[int | None] = mapped_column(Integer)
     crop_box: Mapped[dict | None] = mapped_column(JSONB)  # {"x", "y", "w", "h"} in the straightened photo
     # Every suggestion with its scores, so "picked #2 over #1" can be learned from.

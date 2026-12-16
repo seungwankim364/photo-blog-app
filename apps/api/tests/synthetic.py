@@ -42,3 +42,25 @@ def lean_of_verticals(img: np.ndarray) -> tuple[float, float]:
 
     a = _angle_from_vertical(_near_vertical(_segments(cv2.cvtColor(img, cv2.COLOR_RGB2GRAY))))
     return float(np.median(a)), float(np.percentile(a, 90) - np.percentile(a, 10))
+
+
+def from_the_side(img: np.ndarray, yaw_deg: float, pitch_deg: float = 0.0, focal_35mm: int = 26) -> np.ndarray:
+    """As if the camera stood to one side of the facade (and pointed up by pitch_deg).
+    A pure camera turn about the photo's center, not re-centered afterwards, so the
+    straightening can undo it exactly."""
+    from app.services.straighten import _focal_px, _rotation_homography
+
+    h, w = img.shape[:2]
+    H = np.linalg.inv(_rotation_homography(0, pitch_deg, yaw_deg, _focal_px(focal_35mm, w, h), w, h))
+    return cv2.warpPerspective(img, H, (w, h), borderValue=(200, 200, 200))
+
+
+def banded_facade(w: int = 1600, h: int = 2000) -> np.ndarray:
+    """A facade with bold floor bands across the columns, so floors are found as
+    long lines (the thin floor lines in facade() break at every column)."""
+    img = np.full((h, w, 3), 200, np.uint8)
+    for x in range(150, w - 100, 130):
+        cv2.rectangle(img, (x, 100), (x + 60, h - 100), (90, 90, 90), -1)
+    for y in range(150, h - 100, 160):
+        cv2.rectangle(img, (100, y), (w - 100, y + 30), (20, 20, 20), -1)
+    return img

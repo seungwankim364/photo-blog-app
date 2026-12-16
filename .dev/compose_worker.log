@@ -1,0 +1,4 @@
+2026-12-16 12:42:19,655 INFO botocore.credentials: Found credentials in environment variables.
+2026-12-16 12:42:19,919 INFO botocore.credentials: Found credentials in shared credentials file: ~/.aws/credentials
+2026-12-16 12:42:19,978 INFO botocore.configprovider: Found endpoint for bedrock-runtime via: config_global.
+2026-12-16 12:42:19,983 INFO compose_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-compose

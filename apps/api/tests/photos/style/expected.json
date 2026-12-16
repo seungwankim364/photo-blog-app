@@ -1,0 +1,12 @@
+{
+  "_about": "What the photographer did by hand, in straighten.py's convention (roll, then pitch, then yaw about the true vertical; focal from the 35mm diagonal, 26mm without EXIF). Recovered by matching features between each before and after photo, except macwall (only 17 matches, so the value from measuring its lines). The hand edits themselves are parallel to about 0.5 degrees across the crop, so pitch is good to about 2 degrees. Crop, black and white and removed people are not geometry and not here.",
+  "tolerance": {"roll": 0.7, "pitch": 2.5, "yaw": 3.0},
+  "photos": {
+    "macwall":  {"roll": -1.0, "pitch": 6.0, "yaw": 21.0, "note": "shelf wall from the lower left, turned head-on"},
+    "concrete": {"roll": -1.6, "pitch": 0.0, "yaw": 0.0,  "note": "facade head-on from across the street"},
+    "louver":   {"roll": 0.0,  "pitch": 0.0, "yaw": 0.0,  "note": "diagonal louvers and a curved roof, already level"},
+    "forest":   {"roll": -2.1, "pitch": 8.6, "yaw": 2.7,  "note": "path, camera tilted up; trunks too curvy for the line fit"},
+    "train":    {"roll": 0.7,  "pitch": 6.6, "yaw": 0.0,  "note": "aisle: pitch only, the vanishing point stays"},
+    "tower":    {"roll": 0.5,  "pitch": 11.0, "yaw": 0.0, "note": "facade about 57 degrees to the side; not turned head-on. The hand edit had pitch 5.7 and yaw -6.5, which leaves the columns converging across the full frame (-3 degrees at the right edge); the crop only kept the middle, where it doesn't show. 11 makes every column parallel, which is the style's intent"}
+  }
+}

@@ -90,6 +90,7 @@ class Photo(Base):
     straight_key: Mapped[str | None] = mapped_column(Text)
     roll_deg: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     pitch_deg: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    yaw_deg: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))  # turned towards a facade shot from the side
     edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     crops: Mapped[list["PhotoCrop"]] = relationship(

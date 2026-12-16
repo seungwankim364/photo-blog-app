@@ -78,7 +78,8 @@ export default function ReviewCard({ photo }: { photo: PhotoDetail }) {
       {photo.edited_at && (
         <p className="muted review-note">
           {photo.straighten_method === "agent" ? "Straightened by the AI" : "Straightened by line detection"}: rotation{" "}
-          {Number(photo.roll_deg ?? 0).toFixed(1)}°, keystone {Number(photo.pitch_deg ?? 0).toFixed(1)}°
+          {Number(photo.roll_deg ?? 0).toFixed(1)}°, keystone {Number(photo.pitch_deg ?? 0).toFixed(1)}°, side{" "}
+          {Number(photo.yaw_deg ?? 0).toFixed(1)}°
           {straightened?.reason ? `. ${straightened.reason}` : ""}
         </p>
       )}
