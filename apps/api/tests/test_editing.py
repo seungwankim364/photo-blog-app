@@ -6,10 +6,11 @@ import json
 import os
 import uuid
 
+import numpy as np
 import pytest
 from PIL import Image
 
-from app.services.editing import crop_key, edit_photo, edited_keys, straight_key
+from app.services.editing import canvas_key, canvas_mask_key, crop_key, edit_photo, edited_keys, straight_key
 from app.services.ingest import new_original_key
 from tests.dbtools import make_photo, needs_db, rolled_back_session
 from tests.fakes import FakeS3Storage
@@ -76,6 +77,22 @@ def test_edited_keys_cover_every_file(session, storage):
     edit_photo(session, storage, photo)
     keys = edited_keys(photo)
     assert straight_key(photo.id) in keys and crop_key(photo.id, 1) in keys
+    assert {canvas_key(photo.id), canvas_mask_key(photo.id)} <= set(keys)
+    assert all(storage.exists(k) for k in keys if not k.startswith("variants/"))
+
+
+def test_crops_come_from_the_whole_canvas(session, storage):
+    """The canvas keeps what the safe rectangle cuts off, and its mask says which
+    pixels are photo. Every crop is cut from inside the photo part."""
+    photo = photo_with_facade(session, storage)
+    edit_photo(session, storage, photo)
+    with Image.open(storage.path(canvas_key(photo.id))) as canvas, \
+         Image.open(storage.path(straight_key(photo.id))) as straight, \
+         Image.open(storage.path(canvas_mask_key(photo.id))) as mask:
+        assert canvas.size == mask.size and canvas.width > straight.width
+        m = np.asarray(mask) > 0
+    for c in photo.crops:
+        assert m[c.y:c.y + c.h, c.x:c.x + c.w].mean() > 0.99
 
 
 # ---- the crop worker on SQS (needs LocalStack) ----
@@ -127,8 +144,9 @@ def test_agents_decide_the_edit(session, storage):
     from tests.fake_model import ScriptedModel, tool_use
 
     photo = photo_with_facade(session, storage)
-    straighten = StraightenAgent(ScriptedModel([tool_use("finish", roll_deg=-3, pitch_deg=0, reason="Columns upright.")]), "m")
-    crops = [{"x": 10, "y": 10, "w": 60, "h": 75, "reason": f"reason {i}"} for i in range(1)]
+    straighten = StraightenAgent(ScriptedModel([tool_use("finish", roll_deg=-3, pitch_deg=0, yaw_deg=0, reason="Columns upright.")]), "m")
+    edges = {"top": "cornice", "right": "column", "bottom": "plinth", "left": "column"}
+    crops = [{"x": 15, "y": 15, "w": 60, "h": 60, "ratio": "1:1", "reason": "reason 0", "edges": edges}]
     compose = ComposeAgent(ScriptedModel([tool_use("finish", crops=crops)]), "m")
 
     edit_photo(session, storage, photo, straighten_agent=straighten, compose_agent=compose)
@@ -137,6 +155,8 @@ def test_agents_decide_the_edit(session, storage):
     assert photo.agent_log["straighten"]["reason"] == "Columns upright."
     assert [(c.method, c.reason) for c in photo.crops] == [("agent", "reason 0")]
     assert photo.crops[0].scores  # scored by the rules too, for comparison
+    assert photo.crops[0].w == photo.crops[0].h  # the ratio it chose
+    assert photo.agent_log["compose"]["crops"][0]["edges"] == edges
     assert photo.status == "review"
 
 

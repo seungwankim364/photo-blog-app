@@ -61,7 +61,7 @@ npm run dev
 | `PUT /photos/{id}/category` | `category` in. Sets it by hand; the classifier learns from these. Moving into or out of architecture straightens it again |
 | `POST /photos/{id}/analyze` | Classify again (202). 503 when the queue can't be reached |
 | `GET /photos/{id}/straight/file` | The straightened photo. Same `size` values, default `display` |
-| `GET /photos/{id}/crops/{crop_id}/file` | One suggested 4:5 crop. Same `size` values, default `display` |
+| `GET /photos/{id}/crops/{crop_id}/file` | One suggested crop, in the ratio the compose step chose for it. Same `size` values, default `display` |
 | `POST /photos/{id}/edit` | Straighten and compose again, replacing the old suggestions (202) |
 | `DELETE /photos/{id}` | Deletes the row, the original, the edits and every resized copy |
 
@@ -110,7 +110,7 @@ The first start downloads the CLIP weights to the Hugging Face cache. Every star
 ## Straighten and compose workers (agents)
 
 ```bash
-pip install -e '.[ml]'        # includes OpenCV
+pip install -e '.[ml]'        # includes OpenCV and SciPy
 python -m app.workers.straighten_worker
 python -m app.workers.compose_worker
 ```
@@ -119,11 +119,14 @@ After the category is set, the analyze worker passes the photo to `photoblog-str
 
 **The agents decide, the code edits.** A model only returns numbers and a one-line reason. Every pixel comes from our code working on the original, so colors are never changed.
 
-1. **Straighten agent.** Line detection makes a first guess (roll from horizontal and vertical lines; keystone from where the verticals meet, architecture only). The agent tries a correction on a 1024 px preview, looks at it with a level grid on top plus line measurements, adjusts, and finishes, usually in 2 or 3 tries. Roll is limited to ±10°, keystone to ±25°. The full-size photo is then warped and cut to the largest rectangle with no empty corners.
-2. **Compose agent.** Looks at the straightened photo with a 10% ruler, gives three crops in percent, sees each as an exact 4:5 crop, adjusts, and finishes with a reason for each. The crops are also scored by the rules (symmetry, center, fill, framing, size) so both can be compared.
-3. **Classify agent** (in the analyze worker). Only when CLIP is less sure than `CLASSIFY_LLM_BELOW`. A small, fast model looks at the photo and picks the category.
+1. **Straighten agent.** The camera turn is three angles: roll (tilted sideways), pitch (pointing up, the keystone) and yaw (standing to one side of a facade). The code undoes them in that order, roll then pitch then yaw about the true vertical, so changing yaw never bends verticals that pitch made upright. Line detection makes a first guess, then a least-squares fit turns the camera back until the near-horizontal lines are level and the near-vertical lines upright. Horizontals and verticals count the same in the fit, it starts from a few points so pitch and yaw don't settle in the wrong valley, and an angle with no lines to measure it (yaw without horizontals) stays at the guess. The agent tries corrections on a 1024 px preview with a level grid and per-region measurements, chooses which lines the fit should trust (`both`, `verticals`, `horizontals` or `off` for judging by eye, as in a forest), and finishes. Pitch applies to anything that stands upright (buildings, shelves, tree trunks, a train's door frames), so it is on for every category. Yaw is only for one flat surface turned less than about 35° away; a steeper facade, a corridor or a corner keeps its converging lines. If the fit pins yaw at its limit, it refits with the verticals only, and a fit whose lines still disagree by more than 1° (branches, curves) is dropped: no correction instead of a wrong one, and the agent judges by eye. Limits: roll ±10°, pitch ±30°, yaw ±35°.
 
-Without agents: straighten uses line detection alone, compose the rule-based crop search (every 4:5 window at 4 sizes on a 9 × 7 grid, the best three that overlap less than 70%).
+   `python scripts/eval_straighten.py` checks the fit, and the agent when Bedrock is set, against the angles of the photographer's own edits in `tests/photos/style/expected.json`. Run it after every prompt change.
+
+   The warped photo is kept whole as a canvas (`edited/{id}/canvas.jpg`) with a mask of which pixels are photo (`canvas-mask.png`), so a strong keystone doesn't cut the top of a tower before composing. `straight.jpg` is the largest rectangle with no empty corners, for the uncropped option.
+2. **Compose agent.** Looks at the whole canvas with a 10% ruler and picks up to three crops, each in its own ratio (1:1, 4:5, 3:4, 2:3, 5:4, 4:3 or 3:2). Each preview shows the crop as published and an overview of where they all are. A crop into the empty canvas is refused, and `finish` must say what each of the four edges crosses. The style rules in the prompt come from the before/after pairs in `apps/api/tests/photos/style/`. The crops are also scored by the rules (symmetry, center, fill, framing, size) so both can be compared.
+
+Without agents: straighten uses line detection alone, compose the rule-based crop search inside the safe rectangle (every 4:5 window at 4 sizes on a 9 × 7 grid, the best three that overlap less than 70%).
 
 Results go to `edited/{id}/straight.jpg` and `edited/{id}/crop-{1,2,3}.jpg` (JPEG quality 95) and the `photo_crops` table, with each crop's reason and who picked it. `photos.agent_log` keeps what each agent did: model, tool calls, tokens and reason. Like the other workers they skip a photo that's already done; `POST /photos/{id}/edit` forces both stages.
 
@@ -149,7 +152,7 @@ Every new photo goes `processing` → `review` (when the compose worker is done)
 
 On `/review` I pick the category and one of the three crops (or none), then approve or reject. Approving makes the category one of my labels, so k-NN uses it from the next photo on. Moving a photo into or out of architecture first straightens it again, since keystone correction depends on it.
 
-Each decision is a row in `reviews`: what the model guessed (category, method, confidence), what I chose, the roll and keystone angles, which crop rank I took, and every suggestion with its scores. Later edits or new decisions never change an old row. That table is the training data for tuning the crop weights later.
+Each decision is a row in `reviews`: what the model guessed (category, method, confidence), what I chose, the roll, keystone and yaw angles, which crop rank I took, and every suggestion with its scores. Later edits or new decisions never change an old row. That table is the training data for tuning the crop weights later.
 
 A photo the workers never finished (local folder, a worker that was down) still shows in review, so it can be approved by hand.
 

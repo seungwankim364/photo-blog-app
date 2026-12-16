@@ -61,6 +61,7 @@ def _record(photo: Photo, decision: str, category, crop, note: str | None = None
         category=category,
         roll_deg=photo.roll_deg,
         pitch_deg=photo.pitch_deg,
+        yaw_deg=photo.yaw_deg,
         crop_rank=crop.rank if crop else None,
         crop_box={"x": crop.x, "y": crop.y, "w": crop.w, "h": crop.h} if crop else None,
         suggestions=[

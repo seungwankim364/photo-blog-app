@@ -65,6 +65,7 @@ export type PhotoDetail = Photo & {
   exif_raw: Record<string, unknown>;
   roll_deg: number | null;
   pitch_deg: number | null;
+  yaw_deg: number | null;
   edited_at: string | null;
   straighten_method: "agent" | "rules" | null;
   agent_log: { classify?: AgentEntry; straighten?: AgentEntry; compose?: AgentEntry };

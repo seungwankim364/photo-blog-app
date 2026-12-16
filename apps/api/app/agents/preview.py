@@ -43,30 +43,49 @@ def with_ruler(rgb: np.ndarray, step: int = 10) -> np.ndarray:
     return out
 
 
-def measure(rgb: np.ndarray) -> str:
-    """Line measurements in words, as a second opinion next to the picture."""
+def measure(rgb: np.ndarray, mask: np.ndarray | None = None) -> str:
+    """Line measurements in words, by region, as a second opinion next to the
+    picture. mask: where the photo is on a warped canvas; lines touching the empty
+    area (its edge is a slanted line too) are left out."""
     from app.services.straighten import (
-        _angle_from_horizontal, _angle_from_vertical, _near_horizontal, _near_vertical, _segments, _weighted_median,
+        _angle_from_horizontal, _angle_from_vertical, _near_horizontal, _near_vertical, _weighted_median, find_segments,
     )
 
-    seg = _segments(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY))
+    seg = find_segments(rgb)
+    if mask is not None and len(seg):
+        inside = cv2.erode((mask > 0).astype(np.uint8), np.ones((15, 15), np.uint8))
+        h, w = inside.shape
+
+        def ok(x, y):
+            return inside[np.clip(y.astype(int), 0, h - 1), np.clip(x.astype(int), 0, w - 1)] > 0
+
+        seg = seg[ok(seg[:, 0], seg[:, 1]) & ok(seg[:, 2], seg[:, 3])]
     hz, vt = _near_horizontal(seg), _near_vertical(seg)
-    w = rgb.shape[1]
+    width = rgb.shape[1]
+
+    def part(lines, angle, name):
+        if len(lines) < 2:
+            return f"{name} -"
+        return f"{name} {_weighted_median(angle(lines), lines):+.2f}° ({len(lines)})"
+
+    def thirds(lines):
+        mid = (lines[:, 0] + lines[:, 2]) / 2
+        return lines[mid < width / 3], lines[(mid >= width / 3) & (mid < 2 * width / 3)], lines[mid >= 2 * width / 3]
+
     parts = []
     if len(hz) >= 2:
-        parts.append(f"{len(hz)} near-horizontal lines, median tilt {_weighted_median(_angle_from_horizontal(hz), hz):+.2f}° "
-                     "(positive: right end lower)")
+        left, middle, right = thirds(hz)
+        parts.append("Horizontal lines, tilt (positive: right end lower): " + ", ".join([
+            part(left, _angle_from_horizontal, "left third"), part(middle, _angle_from_horizontal, "middle"),
+            part(right, _angle_from_horizontal, "right third")]))
     else:
-        parts.append("too few horizontal lines to measure")
-    mid = (vt[:, 0] + vt[:, 2]) / 2 if len(vt) else np.array([])
-    left, right = vt[mid < w / 2], vt[mid >= w / 2]
-    if len(left) >= 1 and len(right) >= 1:
-        parts.append(f"{len(vt)} near-vertical lines, lean {_weighted_median(_angle_from_vertical(left), left):+.2f}° "
-                     f"on the left half and {_weighted_median(_angle_from_vertical(right), right):+.2f}° on the right half "
-                     "(positive: top leans right). Parallel verticals read the same on both sides; "
-                     "left positive with right negative means they converge towards the top")
-    elif len(vt):
-        parts.append(f"{len(vt)} near-vertical lines, median lean {_weighted_median(_angle_from_vertical(vt), vt):+.2f}°")
+        parts.append("Too few horizontal lines to measure")
+    if len(vt) >= 2:
+        mid = (vt[:, 0] + vt[:, 2]) / 2
+        parts.append("Vertical lines, lean (positive: top leans right): " + ", ".join([
+            part(vt[mid < width / 2], _angle_from_vertical, "left half"),
+            part(vt[mid >= width / 2], _angle_from_vertical, "right half")]))
     else:
-        parts.append("too few vertical lines to measure")
-    return ". ".join(parts) + ". Measurements come from short line segments and can be fooled by snow, signs or people; trust what you see."
+        parts.append("Too few vertical lines to measure")
+    return ". ".join(parts) + (". Line counts in brackets. Short segments from snow, signs or people can mislead; "
+                               "trust what you see in the picture.")

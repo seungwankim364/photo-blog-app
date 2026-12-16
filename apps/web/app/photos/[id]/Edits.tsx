@@ -10,7 +10,7 @@ function degrees(value: number | null): string {
   return `${value > 0 ? "+" : ""}${value.toFixed(1)}°`;
 }
 
-// What the crop worker did: the straightened photo and its 4:5 crop suggestions.
+// What the crop worker did: the straightened photo and its crop suggestions, each in its own ratio.
 // The one I picked in review is marked; picking happens on /review.
 export default function Edits({ photo }: { photo: PhotoDetail }) {
   const router = useRouter();
@@ -42,7 +42,7 @@ export default function Edits({ photo }: { photo: PhotoDetail }) {
       ) : (
         <>
           <p className="muted">
-            Rotation {degrees(photo.roll_deg)}, keystone {degrees(photo.pitch_deg)}, by{" "}
+            Rotation {degrees(photo.roll_deg)}, keystone {degrees(photo.pitch_deg)}, side {degrees(photo.yaw_deg)}, by{" "}
             {photo.straighten_method === "agent" ? "the AI" : "line detection"}
             {photo.agent_log?.straighten?.reason ? `. ${photo.agent_log.straighten.reason}` : ""}
             {photo.agent_log?.straighten?.error ? ` (the AI failed: ${photo.agent_log.straighten.error})` : ""}

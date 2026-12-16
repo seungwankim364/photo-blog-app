@@ -60,6 +60,7 @@ class PhotoDetail(PhotoOut):
     exif_raw: dict
     roll_deg: float | None
     pitch_deg: float | None
+    yaw_deg: float | None
     edited_at: datetime | None
     straighten_method: str | None  # "agent" or "rules"
     # What each agent did: model, tool calls, tokens and its reason.
