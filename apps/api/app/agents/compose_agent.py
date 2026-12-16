@@ -19,6 +19,7 @@ from app.services.straighten import valid_fraction
 RATIOS = {"1:1": 1.0, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3, "5:4": 5 / 4, "4:3": 4 / 3, "3:2": 3 / 2}  # width / height
 MIN_SIDE = 0.2  # a crop smaller than 20% of the canvas's height and width is too small to publish
 MAX_OVERLAP = 0.7  # suggestions must differ: at most this much intersection over union
+MIN_VALID = 0.998  # share of a crop that must be photo, not empty canvas
 
 SYSTEM = """You crop photos for a photo blog, in the photographer's style. The photo is \
 already straightened. The preview shows the whole straightened photo; gray areas are \
@@ -50,7 +51,10 @@ Process: look at the photo, call preview_crops with up to three crops, best firs
 Make them different (for example the whole subject, a tighter one, and a detail or a \
 different ratio). Each preview shows the crop as it will be published. Check all four \
 edges of each: what does each edge run through? If something important is cut or the \
-edge is messy, move or resize the crop and preview again. Then call finish. For every \
+edge is messy, move or resize the crop and preview again. Move by at least 5% when you \
+do; a 2 or 3% nudge changes nothing you can judge. One or two previews is usual, three \
+at most, then finish. A crop that only grazes the gray is pulled in by the code, and \
+the preview says so. For every \
 crop, say what each edge crosses (be honest; "cuts the cross on the left tower" is a \
 reason to change it, not to hide it), and one short sentence on why the crop works."""
 
@@ -131,7 +135,7 @@ def _overview(small: np.ndarray, boxes: list[tuple[int, int, int, int]], scale: 
 
 
 class ComposeAgent:
-    def __init__(self, client: ModelClient, model_id: str, max_turns: int = 6):
+    def __init__(self, client: ModelClient, model_id: str, max_turns: int = 8):
         self.client, self.model_id, self.max_turns = client, model_id, max_turns
 
     def decide(self, rgb: np.ndarray, *, category: str | None, mask: np.ndarray | None = None) -> ComposeDecision:
@@ -141,32 +145,58 @@ class ComposeAgent:
         small = shrink(rgb)
         scale = w / small.shape[1]
 
-        def boxes(args: dict, need_edges: bool = False) -> list[tuple[tuple[int, int, int, int], dict]]:
+        notes: list[str] = []  # what the code adjusted, told back to the model
+
+        def boxes(args: dict, need_edges: bool = False, strict: bool = True) -> list[tuple[tuple[int, int, int, int], dict]]:
+            """The crops as pixel boxes. A crop that only grazes the empty canvas is
+            pulled in a little rather than refused, so a hair's miss doesn't cost a
+            turn. strict=False drops bad crops instead of raising (the fallback)."""
+            notes.clear()
             crops = args.get("crops")
             if not isinstance(crops, list) or not 1 <= len(crops) <= 3:
                 raise ToolError("give one to three crops")
             out = []
             for i, c in enumerate(crops, start=1):
-                if not isinstance(c, dict):
-                    raise ToolError("each crop is an object with x, y, w, h, ratio and reason")
-                ratio = c.get("ratio", "4:5")
-                if ratio not in RATIOS:
-                    raise ToolError(f"crop {i}: ratio must be one of {', '.join(RATIOS)}")
-                box = snap(c, w, h, RATIOS[ratio])
-                if valid_fraction(mask, *box) < 0.998:
-                    raise ToolError(f"crop {i} reaches into the empty gray canvas at the {_empty_sides(mask, *box)}; "
-                                    "move it or make it smaller")
-                if need_edges:
-                    edges = c.get("edges")
-                    if not isinstance(edges, dict) or any(not str(edges.get(k, "")).strip()
-                                                          for k in ("top", "right", "bottom", "left")):
-                        raise ToolError(f"crop {i}: say what each edge (top, right, bottom, left) runs through")
-                out.append((box, c))
-            return out
+                try:
+                    if not isinstance(c, dict):
+                        raise ToolError("each crop is an object with x, y, w, h, ratio and reason")
+                    ratio = c.get("ratio", "4:5")
+                    if ratio not in RATIOS:
+                        raise ToolError(f"crop {i}: ratio must be one of {', '.join(RATIOS)}")
+                    box = snap(c, w, h, RATIOS[ratio])
+                    if valid_fraction(mask, *box) < MIN_VALID:
+                        fitted = _pull_inside(mask, box)
+                        if fitted is None:
+                            raise ToolError(f"crop {i} reaches into the empty gray canvas at the "
+                                            f"{_empty_sides(mask, *box)}; move it or make it smaller")
+                        notes.append(f"crop {i} grazed the gray canvas, so it was made "
+                                     f"{100 * (1 - fitted[2] / box[2]):.0f}% smaller about its center")
+                        box = fitted
+                    if need_edges:
+                        edges = c.get("edges")
+                        if not isinstance(edges, dict) or any(not str(edges.get(k, "")).strip()
+                                                              for k in ("top", "right", "bottom", "left")):
+                            raise ToolError(f"crop {i}: say what each edge (top, right, bottom, left) runs through")
+                    out.append((box, c))
+                except ToolError:
+                    if strict:
+                        raise
+            # Nearly the same crop twice: keep the first (they come best first).
+            kept = []
+            for i, (b, c) in enumerate(out, start=1):
+                twin = next((j for j, (k, _) in enumerate(kept, start=1) if _iou(b, k) > MAX_OVERLAP), None)
+                if twin is None:
+                    kept.append((b, c))
+                else:
+                    notes.append(f"crop {i} was nearly the same as crop {twin} and was dropped")
+            if not kept:
+                raise ToolError("no usable crop")
+            return kept
 
         def preview_crops(args: dict) -> list[dict]:
             picked = boxes(args)
-            content = [text("Where the crops are:"), image(jpeg(_overview(small, [b for b, _ in picked], scale)))]
+            content = [text("; ".join(notes) + ".")] if notes else []
+            content += [text("Where the crops are:"), image(jpeg(_overview(small, [b for b, _ in picked], scale)))]
             for i, ((x, y, cw, ch), c) in enumerate(picked, start=1):
                 pct = f"x {100 * x / w:.0f}%, y {100 * y / h:.0f}%, w {100 * cw / w:.0f}%, h {100 * ch / h:.0f}%"
                 content.append(text(f"Crop {i}, {c.get('ratio', '4:5')}, as published ({pct}):"))
@@ -174,12 +204,7 @@ class ComposeAgent:
             return content
 
         def finish(args: dict) -> None:
-            picked = boxes(args, need_edges=True)
-            for i, (a, _) in enumerate(picked):
-                for j, (b, _) in enumerate(picked[i + 1:], start=i + 2):
-                    if _iou(a, b) > MAX_OVERLAP:
-                        raise ToolError(f"crops {i + 1} and {j} are nearly the same; make them different "
-                                        "(another size, center or ratio)")
+            boxes(args, need_edges=True)
             return None
 
         edge = {"type": "string"}
@@ -201,10 +226,44 @@ class ComposeAgent:
         ]
         run = run_agent(self.client, self.model_id, SYSTEM, first, tools, self.max_turns, max_tokens=1500)
         log = {"model": self.model_id, **run.summary()}
-        if run.final is None:
-            return ComposeDecision([], "rules", log)
+        if run.final is not None:
+            picked = boxes(run.final, need_edges=True)
+        else:
+            # Out of turns: the crops it last proposed, finish or preview, are still
+            # its judgement. Keep the usable ones rather than nothing.
+            picked = []
+            for call in reversed(run.calls):
+                if call["tool"] in ("finish", "preview_crops"):
+                    try:
+                        picked = boxes(call["input"], strict=False)
+                    except ToolError:
+                        continue
+                    break
+            if not picked:
+                return ComposeDecision([], "rules", log)
+            log["fallback"] = "last proposed crops"
+        if notes:
+            log["adjusted"] = list(notes)
         return ComposeDecision(
             [CropChoice(*b, reason=str(c.get("reason", ""))[:300], ratio=c.get("ratio", "4:5"),
-                        edges={k: str(c["edges"][k])[:200] for k in ("top", "right", "bottom", "left")})
-             for b, c in boxes(run.final, need_edges=True)],
+                        edges=_edges(c)) for b, c in picked],
             "agent", log)
+
+
+def _edges(c: dict) -> dict:
+    edges = c.get("edges") if isinstance(c.get("edges"), dict) else {}
+    return {k: str(edges.get(k, ""))[:200] for k in ("top", "right", "bottom", "left")}
+
+
+def _pull_inside(mask: np.ndarray, box: tuple[int, int, int, int], most: float = 0.12):
+    """The same crop made smaller about its center, same ratio, until it is all
+    photo. None when that takes more than `most` of its width (a real miss)."""
+    x, y, w, h = box
+    cx, cy = x + w / 2, y + h / 2
+    for step in range(1, int(most * 100) + 1):
+        k = 1 - step / 100
+        nw, nh = max(1, round(w * k)), max(1, round(h * k))
+        nx, ny = round(cx - nw / 2), round(cy - nh / 2)
+        if valid_fraction(mask, nx, ny, nw, nh) >= MIN_VALID:
+            return nx, ny, nw, nh
+    return None

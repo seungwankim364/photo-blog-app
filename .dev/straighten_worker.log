@@ -2,3 +2,6 @@
 2026-12-16 12:42:19,919 INFO botocore.credentials: Found credentials in shared credentials file: ~/.aws/credentials
 2026-12-16 12:42:19,978 INFO botocore.configprovider: Found endpoint for bedrock-runtime via: config_global.
 2026-12-16 12:42:19,984 INFO straighten_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-straighten
+2026-12-16 16:11:19,878 INFO straighten_worker: stopping after the current batch
+2026-12-16 16:11:19,940 INFO straighten_worker: stopping after the current batch
+2026-12-16 16:11:20,361 INFO straighten_worker: stopped
