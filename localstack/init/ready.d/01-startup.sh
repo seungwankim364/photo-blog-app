@@ -27,7 +27,8 @@ awslocal s3 mb s3://photoblog-originals
 #queues: S3 event -> uploads -> analyze (CLIP, slow on first load) -> crop
 UPLOADS_ARN=$(make_queue photoblog-uploads 60)
 make_queue photoblog-analyze 120 >/dev/null
-make_queue photoblog-crop 120 >/dev/null
+make_queue photoblog-straighten 120 >/dev/null
+make_queue photoblog-compose 120 >/dev/null
 
 #S3 to SQS event notification configuration (uploads queue only)
 echo "Setting the S3 to SQS event notification configuration..."

@@ -81,7 +81,7 @@ class Photo(Base):
     category: Mapped[str | None] = mapped_column(Text, index=True)
     category_source: Mapped[str | None] = mapped_column(Text)
     category_confidence: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
-    category_method: Mapped[str | None] = mapped_column(Text)  # "knn" or "zero_shot"
+    category_method: Mapped[str | None] = mapped_column(Text)  # "knn", "zero_shot" or "llm"
     # The analyze worker's last guess, kept when I change the category, so a review
     # can record "the model said X, I said Y". Confidence and method above belong to it.
     model_category: Mapped[str | None] = mapped_column(Text)
@@ -112,6 +112,12 @@ class Photo(Base):
     )
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    # Who decided the straightening: "agent" (Bedrock) or "rules" (line detection).
+    straighten_method: Mapped[str | None] = mapped_column(Text)
+    # What each agent did for this photo: model, tool calls, tokens, reasons.
+    # {"classify": {...}, "straighten": {...}, "compose": {...}}
+    agent_log: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -137,6 +143,9 @@ class PhotoCrop(Base):
     score: Mapped[Decimal] = mapped_column(Numeric(6, 4))
     # Each rule's score (symmetry, center, fill, framing, size), to see why it was picked.
     scores: Mapped[dict] = mapped_column(JSONB, server_default=text("'{}'::jsonb"))
+    # Why this crop, in one sentence (from the compose agent), and who picked it.
+    reason: Mapped[str | None] = mapped_column(Text)
+    method: Mapped[str] = mapped_column(Text, default="rules", server_default=text("'rules'"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

@@ -123,7 +123,7 @@ def test_worker_analyzes_from_queue(queue, session, storage, embedder, handoffs)
     assert worker.run_once(wait_seconds=1) == 1
     session.refresh(photo)
     assert photo.category == "art"
-    assert handoffs == [("photoblog-crop", photo.id)]  # passed on to the crop stage
+    assert handoffs == [("photoblog-straighten", photo.id)]  # passed on to the straighten stage
 
 
 def test_worker_skips_deleted_photo(queue, session, storage, embedder):
@@ -132,3 +132,29 @@ def test_worker_skips_deleted_photo(queue, session, storage, embedder):
     worker = Worker(sqs=sqs, storage=storage, embedder=embedder,
                     session_factory=lambda: contextlib.nullcontext(session))
     assert worker.run_once(wait_seconds=1) == 1  # handled: nothing to do
+
+
+def test_unsure_clip_asks_the_classify_agent(session, storage, embedder, monkeypatch):
+    from app.agents.classify_agent import ClassifyAgent
+    from app.workers.analyze_worker import analyze
+    from tests.fake_model import ScriptedModel, tool_use
+
+    monkeypatch.setattr("app.workers.analyze_worker.settings.classify_llm_below", 1.01)  # always unsure
+    photo = photo_with_file(session, storage, (200, 30, 30))
+    model = ScriptedModel([tool_use("set_category", category="art", confidence=0.8, reason="A painted mural.")])
+    analyze(session, storage, embedder, photo, agent=ClassifyAgent(model, "fast"))
+
+    assert (photo.category, photo.category_method, float(photo.category_confidence)) == ("art", "llm", 0.8)
+    assert photo.model_category == "art"
+    assert photo.agent_log["classify"]["reason"] == "A painted mural."
+
+
+def test_sure_clip_skips_the_agent(session, storage, embedder, monkeypatch):
+    from app.agents.classify_agent import ClassifyAgent
+    from app.workers.analyze_worker import analyze
+    from tests.fake_model import ScriptedModel
+
+    monkeypatch.setattr("app.workers.analyze_worker.settings.classify_llm_below", 0.0)
+    model = ScriptedModel()  # would fail if called
+    analyze(session, storage, embedder, photo_with_file(session, storage, (200, 30, 30)), agent=ClassifyAgent(model, "fast"))
+    assert model.requests == []

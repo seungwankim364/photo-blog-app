@@ -225,3 +225,16 @@ button.link { border: 0; background: none; padding: 0; color: var(--danger); fon
   display: flex;
   gap: 8px;
 }
+
+/* Why the AI picked a crop */
+.crop-reason {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.review-note {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}

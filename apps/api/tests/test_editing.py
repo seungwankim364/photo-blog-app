@@ -96,18 +96,60 @@ def _sqs_client():
     return client
 
 
-def test_crop_worker_from_queue(session, storage, monkeypatch):
-    from app.workers.crop_worker import Worker
+def test_straighten_then_compose_workers_from_queues(session, storage, monkeypatch):
+    from app.workers import compose_worker, straighten_worker
 
     sqs = _sqs_client()
-    name = f"photoblog-crop-test-{uuid.uuid4().hex[:8]}"
-    url = sqs.create_queue(QueueName=name, Attributes={"VisibilityTimeout": "1"})["QueueUrl"]
-    monkeypatch.setattr("app.workers.crop_worker.settings.crop_queue_name", name)
+    names = {k: f"photoblog-{k}-test-{uuid.uuid4().hex[:8]}" for k in ("straighten", "compose")}
+    urls = {k: sqs.create_queue(QueueName=n, Attributes={"VisibilityTimeout": "1"})["QueueUrl"] for k, n in names.items()}
+    monkeypatch.setattr("app.config.settings.straighten_queue_name", names["straighten"])
+    monkeypatch.setattr("app.config.settings.compose_queue_name", names["compose"])
+    monkeypatch.setattr("app.services.queues._sqs", lambda: sqs)
     try:
         photo = photo_with_facade(session, storage)
-        sqs.send_message(QueueUrl=url, MessageBody=json.dumps({"photo_id": str(photo.id)}))
-        worker = Worker(sqs=sqs, storage=storage, session_factory=lambda: contextlib.nullcontext(session))
-        assert worker.run_once(wait_seconds=1) == 1
-        assert len(photo.crops) == 3
+        sqs.send_message(QueueUrl=urls["straighten"], MessageBody=json.dumps({"photo_id": str(photo.id)}))
+        sessions = dict(sqs=sqs, storage=storage, session_factory=lambda: contextlib.nullcontext(session), agent=None)
+
+        assert straighten_worker.Worker(**sessions).run_once(wait_seconds=1) == 1
+        assert photo.straight_key and photo.straighten_method == "rules" and not photo.crops
+        assert compose_worker.Worker(**sessions).run_once(wait_seconds=1) == 1  # handed over by the straighten worker
+        assert len(photo.crops) == 3 and photo.status == "review"
     finally:
-        sqs.delete_queue(QueueUrl=url)
+        for url in urls.values():
+            sqs.delete_queue(QueueUrl=url)
+
+
+# ---- with agents (scripted models) ----
+
+def test_agents_decide_the_edit(session, storage):
+    from app.agents.compose_agent import ComposeAgent
+    from app.agents.straighten_agent import StraightenAgent
+    from tests.fake_model import ScriptedModel, tool_use
+
+    photo = photo_with_facade(session, storage)
+    straighten = StraightenAgent(ScriptedModel([tool_use("finish", roll_deg=-3, pitch_deg=0, reason="Columns upright.")]), "m")
+    crops = [{"x": 10, "y": 10, "w": 60, "h": 75, "reason": f"reason {i}"} for i in range(1)]
+    compose = ComposeAgent(ScriptedModel([tool_use("finish", crops=crops)]), "m")
+
+    edit_photo(session, storage, photo, straighten_agent=straighten, compose_agent=compose)
+
+    assert photo.straighten_method == "agent" and float(photo.roll_deg) == -3
+    assert photo.agent_log["straighten"]["reason"] == "Columns upright."
+    assert [(c.method, c.reason) for c in photo.crops] == [("agent", "reason 0")]
+    assert photo.crops[0].scores  # scored by the rules too, for comparison
+    assert photo.status == "review"
+
+
+def test_failed_agents_fall_back_to_the_rules(session, storage):
+    from app.agents.compose_agent import ComposeAgent
+    from app.agents.straighten_agent import StraightenAgent
+    from tests.fake_model import ScriptedModel
+
+    photo = photo_with_facade(session, storage)
+    down = RuntimeError("ThrottlingException")
+    edit_photo(session, storage, photo, straighten_agent=StraightenAgent(ScriptedModel(down), "m"),
+               compose_agent=ComposeAgent(ScriptedModel(down), "m"))
+
+    assert photo.straighten_method == "rules" and float(photo.roll_deg) == pytest.approx(-3, abs=0.3)
+    assert "ThrottlingException" in photo.agent_log["straighten"]["error"]
+    assert len(photo.crops) == 3 and {c.method for c in photo.crops} == {"rules"}

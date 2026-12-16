@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from app.services.straighten import straighten
+from app.services.straighten import estimate, straighten
 from tests.synthetic import facade, lean_of_verticals, looking_up, tilted
 
 
@@ -52,3 +52,47 @@ def test_colors_are_not_changed():
     out, _ = straighten(tilted(img, 3), keystone=False, focal_35mm=26)
     # Geometry only: the same palette (the facade's 3 tones), just moved around.
     assert abs(float(out.mean()) - float(img.mean())) < 6
+
+
+# ---- real photos ----
+# Synthetic facades have long vertical columns. Real ones often don't, which is how
+# the first version rotated a level photo by 2.7 degrees.
+
+from pathlib import Path
+
+from PIL import Image
+
+PHOTOS = Path(__file__).parent / "photos"
+
+
+def _photo(name: str) -> np.ndarray:
+    return np.array(Image.open(PHOTOS / name).convert("RGB"))
+
+
+def _horizontal_tilt(img: np.ndarray) -> float:
+    from app.services.straighten import _angle_from_horizontal, _near_horizontal, _segments, _weighted_median
+    import cv2
+
+    seg = _near_horizontal(_segments(cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)))
+    return _weighted_median(_angle_from_horizontal(seg), seg)
+
+
+def test_otaru_is_not_rotated():
+    """Shot looking up at a brick storefront in the snow. The photo is level
+    (brick rows at 0.1 degrees). Only a few short door edges are vertical, and they
+    converge because of the angle, which the first version mistook for roll."""
+    how = estimate(_photo("otaru-kitakaro.jpg"), keystone=True, focal_35mm=26)
+    assert abs(how.roll_deg) < 0.5
+    assert 10 < how.pitch_deg < 19
+
+
+def test_otaru_comes_out_level():
+    img = _photo("otaru-kitakaro.jpg")
+    out, _ = straighten(img, keystone=True, focal_35mm=26)
+    assert abs(_horizontal_tilt(out)) < 0.5
+
+
+def test_looking_up_alone_is_not_roll():
+    # Converging verticals without any camera roll: nothing to rotate.
+    how = estimate(looking_up(facade(), pitch_deg=15), keystone=False, focal_35mm=26)
+    assert how.roll_deg == 0
