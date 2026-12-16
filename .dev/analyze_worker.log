@@ -15,3 +15,6 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 2026-12-16 12:42:25,854 INFO botocore.credentials: Found credentials in shared credentials file: ~/.aws/credentials
 2026-12-16 12:42:25,889 INFO botocore.configprovider: Found endpoint for bedrock-runtime via: config_global.
 2026-12-16 12:42:25,891 INFO analyze_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-analyze
+2026-12-16 16:11:19,838 INFO analyze_worker: stopping after the current batch
+2026-12-16 16:11:19,940 INFO analyze_worker: stopping after the current batch
+2026-12-16 16:11:20,362 INFO analyze_worker: stopped

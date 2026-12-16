@@ -149,7 +149,6 @@ def test_compose_agent_previews_then_finishes():
     model = ScriptedModel(
         [tool_use("preview_crops", crops=[door, tall, detail])],
         [tool_use("finish", crops=[no_edges])],      # must say what the edges cross
-        [tool_use("finish", crops=[door, door])],    # duplicates are refused
         [tool_use("finish", crops=[door, tall, detail])],
     )
     d = ComposeAgent(model, "m").decide(canvas, category="architecture", mask=mask)
@@ -163,7 +162,6 @@ def test_compose_agent_previews_then_finishes():
     assert len(images(previews)) == 4  # where they are, then each crop
     assert "Crop 2, 3:4, as published" in texts(previews)
     assert "what each edge" in texts(model.tool_results(2)[0])
-    assert "nearly the same" in texts(model.tool_results(3)[0])
 
 
 def test_crops_into_the_empty_canvas_are_refused():
@@ -179,8 +177,8 @@ def test_crops_into_the_empty_canvas_are_refused():
     assert d.method == "agent"
 
 
-def test_compose_agent_that_never_finishes_gives_nothing():
-    crop = {"x": 0, "y": 0, "w": 50, "h": 50, "ratio": "4:5", "reason": "r"}
+def test_compose_agent_with_no_usable_crop_gives_nothing():
+    crop = {"x": 0, "y": 0, "w": 50, "h": 50, "ratio": "16:9", "reason": "r"}
     model = ScriptedModel(*[[tool_use("preview_crops", crops=[crop])]] * 2)
     d = ComposeAgent(model, "m", max_turns=2).decide(OTARU, category="architecture")
     assert d.method == "rules" and d.crops == []
@@ -239,3 +237,35 @@ def test_loop_reminds_a_model_that_answers_in_text():
 
     run = run_agent(Chatty(), "m", "sys", [text("hi")], [Tool("done", "d", {"type": "object"}, lambda a: None, final=True)], 3)
     assert run.final == {} and run.turns == 2
+
+
+def test_a_crop_that_grazes_the_gray_is_pulled_in_not_refused():
+    """arch_1 on Dec 16: a finish refused over 0.2% of gray cost the last turns, and
+    the run ended with no crops at all."""
+    canvas, mask = warp_full(OTARU, 0, 20, 26)  # strong keystone: empty top corners
+    h, w = mask.shape
+    # A square in the top left that clips the empty corner by about 1.5%.
+    graze = {"x": 4, "y": 0, "w": 40, "h": 40 * w / h, "ratio": "1:1", "reason": "r", "edges": EDGES}
+    model = ScriptedModel([tool_use("finish", crops=[graze])])
+    d = ComposeAgent(model, "m").decide(canvas, category="architecture", mask=mask)
+    assert d.method == "agent" and len(d.crops) == 1
+    c = d.crops[0]
+    assert valid_fraction(mask, c.x, c.y, c.w, c.h) >= 0.998 and c.w == c.h
+    assert "made" in d.log["adjusted"][0]
+
+
+def test_near_duplicate_crops_are_dropped_not_refused():
+    a = {"x": 20, "y": 14, "w": 60, "h": 80, "ratio": "3:4", "reason": "a", "edges": EDGES}
+    b = {**a, "x": 21, "reason": "b"}
+    model = ScriptedModel([tool_use("finish", crops=[a, b])])
+    d = ComposeAgent(model, "m").decide(OTARU, category="architecture")
+    assert [c.reason for c in d.crops] == ["a"]
+    assert "nearly the same as crop 1" in d.log["adjusted"][0]
+
+
+def test_out_of_turns_keeps_the_last_proposed_crops():
+    crop = {"x": 20, "y": 14, "w": 60, "h": 80, "ratio": "3:4", "reason": "Wall and door."}
+    model = ScriptedModel(*[[tool_use("preview_crops", crops=[crop])]] * 2)
+    d = ComposeAgent(model, "m", max_turns=2).decide(OTARU, category="architecture")
+    assert d.method == "agent" and d.log["fallback"] == "last proposed crops"
+    assert d.crops[0].reason == "Wall and door." and d.crops[0].edges["top"] == ""
