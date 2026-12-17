@@ -107,7 +107,7 @@ class Filler:
                 continue
             s = _scale_for(sub.shape[1], sub.shape[0])
             img, msk = _resize(sub, s), _resize((sub_hole * 255).astype(np.uint8), s)
-            body = {"image": _b64(img), "mask": _b64(msk), "grow_mask": 5, "output_format": "png"}
+            body = {"image": _b64(img, "JPEG"), "mask": _b64(msk), "grow_mask": 5, "output_format": "jpeg"}
             if seed:
                 body["seed"] = seed
             got = _resize(self._invoke(self.erase_model, body), size=(sub.shape[1], sub.shape[0]))
@@ -124,7 +124,7 @@ class Filler:
                 *(MAX_OUTPAINT / v for v in sides.values() if v))
         img = _resize(rgb, s)
         body = {k: max(1, round(v * s)) if v else 0 for k, v in sides.items()}
-        body.update(image=_b64(img), output_format="png", creativity=0.3, style_preset="photographic",
+        body.update(image=_b64(img, "JPEG"), output_format="jpeg", creativity=0.3, style_preset="photographic",
                     prompt=prompt or "photograph, continue the scene naturally, same light and perspective")
         if seed:
             body["seed"] = seed
@@ -189,7 +189,10 @@ def _resize(rgb: np.ndarray, s: float = 1.0, size: tuple[int, int] | None = None
     return rgb if size == img.size else np.asarray(img.resize(size, Image.LANCZOS))
 
 
-def _b64(rgb: np.ndarray) -> str:
+def _b64(rgb: np.ndarray, format: str = "PNG") -> str:
     buf = io.BytesIO()
-    Image.fromarray(rgb).save(buf, "PNG")
+    if format == "JPEG":
+        Image.fromarray(rgb).save(buf, "JPEG", quality=95)
+    else:
+        Image.fromarray(rgb).save(buf, "PNG")
     return base64.b64encode(buf.getvalue()).decode()
