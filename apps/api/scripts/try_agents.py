@@ -48,7 +48,7 @@ def main() -> None:
     parser.add_argument("photos", nargs="+", type=Path)
     parser.add_argument("--category", default="architecture", choices=["architecture", "nature", "art", "daily"])
     parser.add_argument("--focal", type=int, default=None, help="35mm-equivalent focal length if the file has no EXIF")
-    parser.add_argument("--out", type=Path, default=Path("agent-runs"))
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "agent-runs")
     parser.add_argument("--fill-enabled", action="store_true",
                         help="let crops use Stability AI fill and erase (same as FILL_ENABLED=true)")
     args = parser.parse_args()

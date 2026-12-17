@@ -120,7 +120,7 @@ class Filler:
         h, w = rgb.shape[:2]
         full_w, full_h = w + sides["left"] + sides["right"], h + sides["up"] + sides["down"]
         # Scale so that both the input and the grown result fit Stability's limits.
-        s = min(1.0, math.sqrt(MAX_PIXELS / (full_w * full_h)),
+        s = 0.99 * min(1.0, math.sqrt(MAX_PIXELS / (full_w * full_h)),
                 *(MAX_OUTPAINT / v for v in sides.values() if v))
         img = _resize(rgb, s)
         body = {k: max(1, round(v * s)) if v else 0 for k, v in sides.items()}
@@ -185,7 +185,7 @@ def _scale_for(w: int, h: int) -> float:
 
 def _resize(rgb: np.ndarray, s: float = 1.0, size: tuple[int, int] | None = None) -> np.ndarray:
     img = Image.fromarray(rgb)
-    size = size or (max(1, round(img.width * s)), max(1, round(img.height * s)))
+    size = size or (max(1, int(img.width * s)), max(1, int(img.height * s)))
     return rgb if size == img.size else np.asarray(img.resize(size, Image.LANCZOS))
 
 
