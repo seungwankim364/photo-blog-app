@@ -52,8 +52,9 @@ Give each box in percent of the canvas (x, y = top-left corner, w, h = size) wit
 ratio. The code makes it exactly that ratio around the same center. The ruler lines in \
 the preview are every 10%.
 {fill}
+
 Process: look at the photo and call preview_crops with the best crop first: the whole \
-subject. Add a second or third only if it is a different good picture (another ratio, \
+subject. Add more, up to {max_crops}, only if each is a different good picture (another ratio, \
 a strong detail), not a tighter copy of the first; one crop is fine. Each preview shows \
 the crop as it will be published. Check all four edges: what does each run through? If \
 something important is cut or an edge is messy, move or resize by at least 5% and \
@@ -166,10 +167,11 @@ def _overview(small: np.ndarray, boxes: list[tuple[int, int, int, int]], scale: 
 
 
 class ComposeAgent:
-    def __init__(self, client: ModelClient, model_id: str, max_turns: int = 8, fill_max_share: float = 0.0):
+    def __init__(self, client: ModelClient, model_id: str, max_turns: int = 8, fill_max_share: float = 0.0, max_crops=3):
         """fill_max_share > 0: crops may have that share generated (fill is on)."""
         self.client, self.model_id, self.max_turns = client, model_id, max_turns
         self.fill = fill_max_share
+        self.max_crops = max_crops
 
     def decide(self, rgb: np.ndarray, *, category: str | None, mask: np.ndarray | None = None) -> ComposeDecision:
         """rgb: the straightened canvas. mask: where the photo is on it (None: everywhere)."""
@@ -209,8 +211,8 @@ class ComposeAgent:
             strict=False drops bad crops instead of raising (the fallback)."""
             notes.clear()
             crops = args.get("crops")
-            if not isinstance(crops, list) or not 1 <= len(crops) <= 3:
-                raise ToolError("give one to three crops")
+            if not isinstance(crops, list) or not 1 <= len(crops) <= self.max_crops:
+                raise ToolError(f"give one to {self.max_crops} crops")
             out = []
             for i, c in enumerate(crops, start=1):
                 try:
@@ -291,11 +293,11 @@ class ComposeAgent:
         box = {"type": "object", "properties": props, "required": ["x", "y", "w", "h", "ratio", "reason"]}
         schema = {"type": "object", "properties": {"crops": {"type": "array", "items": box}}, "required": ["crops"]}
         tools = [
-            Tool("preview_crops", "See where up to three crops are and how each comes out.", schema, preview_crops),
+            Tool("preview_crops", f"See where up to {self.max_crops} crops are and how each comes out.", schema, preview_crops),
             Tool("finish", "The final crops, best first, each with what its four edges run through.", schema,
                  finish, final=True),
         ]
-        system = SYSTEM.replace("{fill}", WITH_FILL.replace("{pct}", f"{100 * self.fill:.0f}") if self.fill else NO_FILL)
+        system = SYSTEM.replace("{fill}", WITH_FILL.replace("{pct}", f"{100 * self.fill:.0f}") if self.fill else NO_FILL).replace("{max_crops}", str(self.max_crops))
         first = [
             text(f"Category: {category or 'unknown'}. The canvas is {w}x{h} pixels; gray is empty."),
             image(jpeg(with_ruler(small))),
