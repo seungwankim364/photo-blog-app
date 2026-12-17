@@ -39,7 +39,7 @@ export S3_ENDPOINT_URL=http://localhost:4566
 export SQS_ENDPOINT_URL=http://localhost:4566
 export AWS_ACCESS_KEY_ID=test
 export AWS_SECRET_ACCESS_KEY=test
-export BEDROCK_PROFILE=localstack
+export BEDROCK_PROFILE=photoblog-bedrock
 export BEDROCK_MODEL_ID=global.anthropic.claude-sonnet-4-6
 export BEDROCK_FAST_MODEL_ID=global.anthropic.claude-haiku-4-5-20251001-v1:0
 nohup uvicorn app.main:app --reload --port 8000 > ../../.dev/api.log 2>&1 &

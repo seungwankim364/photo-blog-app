@@ -52,6 +52,10 @@ def crop_key(photo_id, rank: int) -> str:
     return f"edited/{photo_id}/crop-{rank}.jpg"
 
 
+def crop_fill_key(photo_id, rank: int) -> str:
+    return f"edited/{photo_id}/crop-{rank}-fill.png"
+
+
 def straighten_photo(session: Session, storage: Storage, photo: Photo, force: bool = False, agent=None) -> bool:
     """Saves the straightened photo. Returns False when it was already done.
     force: do it again, which also removes the crops made from the old version."""
@@ -93,9 +97,11 @@ def straighten_photo(session: Session, storage: Storage, photo: Photo, force: bo
     return True
 
 
-def compose_photo(session: Session, storage: Storage, photo: Photo, force: bool = False, agent=None) -> bool:
+def compose_photo(session: Session, storage: Storage, photo: Photo, force: bool = False, agent=None,
+                  filler=None) -> bool:
     """Saves up to three crops of the straightened canvas and sends the photo to
-    review. Returns False when it was already done."""
+    review. Returns False when it was already done. filler: Stability AI fill for
+    crops the agent let run into empty canvas or marked to erase."""
     from app.services.crop import score_boxes, suggest_crops
     from app.services.straighten import inner_rect
 
@@ -111,14 +117,16 @@ def compose_photo(session: Session, storage: Storage, photo: Photo, force: bool 
         canvas = _read(storage, photo.straight_key)
         mask = np.full(canvas.shape[:2], 255, np.uint8)
     entry: dict = {}
-    picked: list[tuple[object, str | None, str]] = []  # (candidate, reason, method)
+    picked: list[tuple[object, str | None, str, object]] = []  # (candidate, reason, method, agent's choice)
     if agent is not None:
         try:
             d = agent.decide(canvas, category=photo.category, mask=mask)
             entry = {**d.log, "crops": [{"ratio": c.ratio, "edges": c.edges, "reason": c.reason} for c in d.crops]}
             if d.crops:
-                scored = score_boxes(canvas, photo.category, [(c.x, c.y, c.w, c.h) for c in d.crops])
-                picked = [(s, c.reason, "agent") for s, c in zip(scored, d.crops)]
+                scored = score_boxes(canvas, photo.category, [_on_canvas(canvas, c) for c in d.crops])
+                for s, c in zip(scored, d.crops):
+                    s.x, s.y, s.w, s.h = c.x, c.y, c.w, c.h  # the score is for the part on the canvas
+                    picked.append((s, c.reason, "agent", c))
         except Exception as e:
             log.warning("photo %s: compose agent failed, using the crop rules: %s", photo.id, e)
             entry = {"error": f"{type(e).__name__}: {e}"[:300]}
@@ -128,14 +136,29 @@ def compose_photo(session: Session, storage: Storage, photo: Photo, force: bool 
         x0, y0, x1, y1 = inner_rect(mask)
         for c in suggest_crops(canvas[y0:y1, x0:x1], photo.category):
             c.x, c.y = c.x + x0, c.y + y0
-            picked.append((c, None, "rules"))
+            picked.append((c, None, "rules", None))
 
     _remove_old_crops(storage, photo)
-    for rank, (c, reason, method) in enumerate(picked, start=1):
+    fills = []
+    rank = 0
+    for c, reason, method, choice in picked:
+        cut = _cut(canvas, mask, c, choice, filler, photo.id, fills)
+        if cut is None:
+            continue
+        rgb, box, made = cut
+        rank += 1
         key = crop_key(photo.id, rank)
-        storage.save(key, _jpeg(canvas[c.y:c.y + c.h, c.x:c.x + c.w]), "image/jpeg")
-        photo.crops.append(PhotoCrop(rank=rank, storage_key=key, x=c.x, y=c.y, w=c.w, h=c.h,
-                                     score=c.score, scores=c.scores, reason=reason, method=method))
+        storage.save(key, _jpeg(rgb), "image/jpeg")
+        fill_key = None
+        if made is not None:
+            fill_key = crop_fill_key(photo.id, rank)
+            storage.save(fill_key, _png(made), "image/png")
+        x, y, w, h = box
+        photo.crops.append(PhotoCrop(rank=rank, storage_key=key, x=x, y=y, w=w, h=h, score=c.score, scores=c.scores,
+                                     reason=reason, method=method, fill_key=fill_key,
+                                     fill_share=round(float((made > 0).mean()), 4) if made is not None else 0))
+    if fills:
+        entry["fill"] = fills
 
     if entry:
         photo.agent_log = {**(photo.agent_log or {}), "compose": entry}
@@ -149,10 +172,10 @@ def compose_photo(session: Session, storage: Storage, photo: Photo, force: bool 
 
 
 def edit_photo(session: Session, storage: Storage, photo: Photo, force: bool = False,
-               straighten_agent=None, compose_agent=None) -> Photo:
+               straighten_agent=None, compose_agent=None, filler=None) -> Photo:
     """Both stages in one go (tests, and running by hand)."""
     straighten_photo(session, storage, photo, force=force, agent=straighten_agent)
-    compose_photo(session, storage, photo, force=force, agent=compose_agent)
+    compose_photo(session, storage, photo, force=force, agent=compose_agent, filler=filler)
     return photo
 
 
@@ -164,7 +187,8 @@ def needs_new_edit(old_category: str | None, new_category: str | None) -> bool:
 
 def edited_keys(photo: Photo) -> list[str]:
     """Every file the edits made, for deleting the photo."""
-    keys = [straight_key(photo.id), canvas_key(photo.id), canvas_mask_key(photo.id), *(c.storage_key for c in photo.crops)]
+    keys = [straight_key(photo.id), canvas_key(photo.id), canvas_mask_key(photo.id), *(c.storage_key for c in photo.crops),
+            *(c.fill_key for c in photo.crops if c.fill_key)]
     return keys + edited_variant_keys(photo.id, [c.id for c in photo.crops])
 
 
@@ -175,8 +199,43 @@ def _remove_old_edits(storage: Storage, photo: Photo) -> None:
     photo.straight_key = None
 
 
+def _cut(canvas, mask, c, choice, filler, photo_id, fills: list):
+    """A crop's pixels: (rgb, box, fill mask or None), or None to drop it. A crop
+    that needs generated pixels goes through the filler. Without one, or when the
+    fill fails, it is shrunk about its center until it is all photo."""
+    from app.agents.compose_agent import MIN_VALID, _pull_inside
+    from app.services.fill import FillError, fill_share
+
+    box = (c.x, c.y, c.w, c.h)
+    needs = choice is not None and (fill_share(mask, box) > 1 - MIN_VALID or choice.erase)
+    if needs and filler is not None:
+        try:
+            filled = filler.fill(canvas, mask, box, prompt=choice.fill_prompt,
+                                 erase=[e[:4] for e in choice.erase])
+            fills.append({"crop": len(fills) + 1, "share": round(filled.fraction, 4), "erased": filled.erased,
+                          "outpainted": filled.outpainted, "prompt": choice.fill_prompt})
+            return filled.rgb, box, filled.mask
+        except FillError as e:
+            log.warning("photo %s: fill failed, shrinking the crop instead: %s", photo_id, e)
+            fills.append({"error": str(e)[:1000]})
+    if fill_share(mask, box) > 1 - MIN_VALID:
+        box = _pull_inside(mask, box, 1 - MIN_VALID, most=0.6)
+        if box is None:
+            return None
+    x, y, w, h = box
+    return canvas[y:y + h, x:x + w], box, None
+
+
+def _on_canvas(canvas, c) -> tuple[int, int, int, int]:
+    """The part of a crop that is on the canvas, for scoring."""
+    h, w = canvas.shape[:2]
+    x0, y0 = max(c.x, 0), max(c.y, 0)
+    return x0, y0, max(1, min(c.x + c.w, w) - x0), max(1, min(c.y + c.h, h) - y0)
+
+
 def _remove_old_crops(storage: Storage, photo: Photo) -> None:
-    for key in [c.storage_key for c in photo.crops] + edited_variant_keys(photo.id, [c.id for c in photo.crops]):
+    fill_keys = [c.fill_key for c in photo.crops if c.fill_key]
+    for key in [c.storage_key for c in photo.crops] + fill_keys + edited_variant_keys(photo.id, [c.id for c in photo.crops]):
         storage.delete(key)
     _clear_crops(photo)
 

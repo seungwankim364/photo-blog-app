@@ -43,6 +43,19 @@ class Settings(BaseSettings):
     # the worker's Pod Identity role is used.
     bedrock_profile: str | None = None
     agent_max_turns: int = 6  # tool calls per agent before falling back to the rules
+    compose_max_turns: int = 8  # compose previews several crops, so it gets a few more
+
+    # Filling empty canvas and erasing small distractions in crops, with Stability AI
+    # on Bedrock. Off by default. Those models run in the US only (Oregon, N.
+    # Virginia, Ohio), so their own region; the us. profiles route between the three.
+    fill_enabled: bool = False
+    fill_region: str = "us-east-1"
+    fill_profile: str | None = None  # empty: bedrock_profile, then the default chain
+    fill_erase_model_id: str = "us.stability.stable-image-erase-object-v1:0"
+    fill_outpaint_model_id: str = "us.stability.stable-outpaint-v1:0"
+    # At most this share of a crop may be generated (empty canvas, past the frame,
+    # erased distractions). Above it a crop has to be moved, not filled.
+    fill_max_share: float = 0.1
     # Ask the LLM about the category only when CLIP is less sure than this.
     classify_llm_below: float = 0.6
 

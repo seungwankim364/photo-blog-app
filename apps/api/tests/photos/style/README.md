@@ -12,7 +12,8 @@ Add more as `<name>-before.jpg` + `<name>-after.jpg`. A line here on what change
 | train | 3:4 | ~0.73:1 | pitch 6.6, aisle stays converging; a bit tighter, vanishing point on the center line, ceiling screens whole |
 | forest | 3:2 landscape | ~0.94:1 | pitch 8.6 for the trunks; near-square, road's vanishing point centered, canopy fills the top. People removed by hand |
 | louver | 3:4 portrait with parked cars and the road | ~0.94:1 | no geometry change (the diagonals and the curve are the design); building whole with sky above, sidewalk as the base, cars and road gone |
+| church | 3:4, Qingdao church shot from close, looking up | ~1:2 | keystone fully corrected; tall crop from just above the crosses to the people at the bottom, sides tight on the towers. The whole building over a squarer crop |
 
 `expected.json` has the angles of each hand edit, for `scripts/eval_straighten.py`.
 
-Out of scope for the pipeline: black and white and removing people. It changes geometry only, never pixels or colors.
+Black and white stays out of the pipeline; it never changes colors. Removing people is only partly in: with `FILL_ENABLED=true` the compose agent can erase a few small distractions (a person cut by the edge, a sign), never a crowd, and fill a little empty canvas. Everything generated is marked by a mask.

@@ -173,3 +173,64 @@ def test_failed_agents_fall_back_to_the_rules(session, storage):
     assert photo.straighten_method == "rules" and float(photo.roll_deg) == pytest.approx(-3, abs=0.3)
     assert "ThrottlingException" in photo.agent_log["straighten"]["error"]
     assert len(photo.crops) == 3 and {c.method for c in photo.crops} == {"rules"}
+
+
+class _CropsAt:
+    """A compose agent that returns fixed crops, in canvas pixels relative to the
+    canvas size, so the test controls exactly what needs filling."""
+
+    def __init__(self, make):
+        self.make = make
+
+    def decide(self, canvas, *, category, mask=None):
+        from app.agents.compose_agent import ComposeDecision
+
+        return ComposeDecision(self.make(canvas.shape[1], canvas.shape[0]), "agent", {})
+
+
+def _corner_crop(w, h):
+    from app.agents.compose_agent import CropChoice
+
+    # The top-left corner of the canvas: part of it is empty after the tilt.
+    return [CropChoice(0, 0, w // 2, w // 2, reason="Corner.", ratio="1:1", fill_prompt="pale sky",
+                       erase=[(w // 4, w // 4, 20, 20, "a sign")])]
+
+
+def test_crops_that_need_pixels_are_filled_and_the_mask_kept(session, storage):
+    from app.services.editing import crop_fill_key
+    from tests.test_fill import GREEN, FakeStability, filler
+
+    photo = photo_with_facade(session, storage)
+    fake = FakeStability()
+    edit_photo(session, storage, photo, compose_agent=_CropsAt(_corner_crop), filler=filler(fake))
+
+    crop = photo.crops[0]
+    assert crop.fill_key == crop_fill_key(photo.id, 1) and storage.exists(crop.fill_key)
+    assert 0 < float(crop.fill_share) < 0.5
+    with Image.open(storage.path(crop.storage_key)) as img:
+        assert img.size == (crop.w, crop.h)
+        corner = np.asarray(img)[:10, :10]
+    assert np.abs(corner.astype(int) - GREEN).max() < 40  # the empty corner was filled (JPEG, so roughly)
+    assert photo.agent_log["compose"]["fill"][0]["erased"] == 1
+    assert crop.fill_key in edited_keys(photo)
+
+
+def test_without_a_filler_such_a_crop_is_shrunk_to_photo_only(session, storage):
+    from app.services.fill import fill_share
+    from app.services.editing import _read_gray
+
+    photo = photo_with_facade(session, storage)
+    edit_photo(session, storage, photo, compose_agent=_CropsAt(_corner_crop))
+    crop = photo.crops[0]
+    mask = _read_gray(storage, canvas_mask_key(photo.id))
+    assert crop.fill_key is None and float(crop.fill_share) == 0
+    assert fill_share(mask, (crop.x, crop.y, crop.w, crop.h)) <= 0.002
+
+
+def test_a_failed_fill_falls_back_to_shrinking(session, storage):
+    from tests.test_fill import FakeStability, filler
+
+    photo = photo_with_facade(session, storage)
+    edit_photo(session, storage, photo, compose_agent=_CropsAt(_corner_crop), filler=filler(FakeStability(fail=True)))
+    assert photo.crops[0].fill_key is None
+    assert "CONTENT_FILTERED" in photo.agent_log["compose"]["fill"][0]["error"]

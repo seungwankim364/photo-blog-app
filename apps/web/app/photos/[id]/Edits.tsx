@@ -61,6 +61,7 @@ export default function Edits({ photo }: { photo: PhotoDetail }) {
                 </a>
                 <figcaption title={Object.entries(crop.scores).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ")}>
                   #{crop.rank}, {crop.method === "agent" ? "AI" : `score ${crop.score.toFixed(2)}`}
+                  {crop.fill_share > 0 && `, ${Math.max(1, Math.round(crop.fill_share * 100))}% generated`}
                   {photo.chosen_crop?.id === crop.id && " (on the blog)"}
                   {crop.reason && <span className="crop-reason">{crop.reason}</span>}
                 </figcaption>
