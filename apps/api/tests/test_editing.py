@@ -15,6 +15,7 @@ from app.services.ingest import new_original_key
 from tests.dbtools import make_photo, needs_db, rolled_back_session
 from tests.fakes import FakeS3Storage
 from tests.synthetic import facade, tilted
+from app.config import settings
 
 pytestmark = needs_db(column="edited_at", migration="(0004)")
 
@@ -45,7 +46,7 @@ def test_edit_saves_straightened_photo_and_crops(session, storage):
     assert float(photo.roll_deg) == pytest.approx(-3, abs=0.3)
     assert photo.edited_at is not None
     assert storage.exists(straight_key(photo.id))
-    assert [c.rank for c in photo.crops] == [1, 2, 3]
+    assert [c.rank for c in photo.crops] == list(range(1, settings.compose_max_crops + 1))
     for c in photo.crops:
         assert storage.exists(c.storage_key)
         with Image.open(storage.path(c.storage_key)) as img:
@@ -68,7 +69,7 @@ def test_force_replaces_the_old_edits(session, storage):
 
     edit_photo(session, storage, photo, force=True)
     assert {c.id for c in photo.crops}.isdisjoint(old_ids)
-    assert [c.rank for c in photo.crops] == [1, 2, 3]
+    assert [c.rank for c in photo.crops] == list(range(1, settings.compose_max_crops + 1))
     assert not storage.exists(f"variants/{photo.id}/crop-{next(iter(old_ids))}/thumb.jpg")
 
 
@@ -130,7 +131,7 @@ def test_straighten_then_compose_workers_from_queues(session, storage, monkeypat
         assert straighten_worker.Worker(**sessions).run_once(wait_seconds=1) == 1
         assert photo.straight_key and photo.straighten_method == "rules" and not photo.crops
         assert compose_worker.Worker(**sessions).run_once(wait_seconds=1) == 1  # handed over by the straighten worker
-        assert len(photo.crops) == 3 and photo.status == "review"
+        assert len(photo.crops) == settings.compose_max_crops and photo.status == "review"
     finally:
         for url in urls.values():
             sqs.delete_queue(QueueUrl=url)
@@ -172,7 +173,7 @@ def test_failed_agents_fall_back_to_the_rules(session, storage):
 
     assert photo.straighten_method == "rules" and float(photo.roll_deg) == pytest.approx(-3, abs=0.3)
     assert "ThrottlingException" in photo.agent_log["straighten"]["error"]
-    assert len(photo.crops) == 3 and {c.method for c in photo.crops} == {"rules"}
+    assert len(photo.crops) == settings.compose_max_crops and {c.method for c in photo.crops} == {"rules"}
 
 
 class _CropsAt:

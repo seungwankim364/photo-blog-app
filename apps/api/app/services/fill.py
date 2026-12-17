@@ -120,7 +120,7 @@ class Filler:
         h, w = rgb.shape[:2]
         full_w, full_h = w + sides["left"] + sides["right"], h + sides["up"] + sides["down"]
         # Scale so that both the input and the grown result fit Stability's limits.
-        s = 0.99 * min(1.0, math.sqrt(MAX_PIXELS / (full_w * full_h)),
+        s = min(1.0, 0.99 * math.sqrt(MAX_PIXELS / (full_w * full_h)),
                 *(MAX_OUTPAINT / v for v in sides.values() if v))
         img = _resize(rgb, s)
         body = {k: max(1, round(v * s)) if v else 0 for k, v in sides.items()}

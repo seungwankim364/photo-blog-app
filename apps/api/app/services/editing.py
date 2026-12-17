@@ -21,6 +21,7 @@ original, so colors are never changed.
 import io
 import logging
 from datetime import UTC, datetime
+from app.config import settings
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -134,7 +135,7 @@ def compose_photo(session: Session, storage: Storage, photo: Photo, force: bool 
         # The rules crop inside the rectangle with no empty corners, then the boxes
         # are moved to canvas pixels like the agent's.
         x0, y0, x1, y1 = inner_rect(mask)
-        for c in suggest_crops(canvas[y0:y1, x0:x1], photo.category):
+        for c in suggest_crops(canvas[y0:y1, x0:x1], photo.category, keep=settings.compose_max_crops):
             c.x, c.y = c.x + x0, c.y + y0
             picked.append((c, None, "rules", None))
 

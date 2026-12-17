@@ -15,6 +15,7 @@ from app.db import engine
 from app.main import app
 from app.services.storage import LocalStorage, get_storage
 from tests.images import make_image, sample_exif
+from app.config import settings
 
 
 def _database_ready() -> bool:
@@ -183,7 +184,7 @@ def test_edits_are_served_and_deleted_with_the_photo(client, storage):
         edit_photo(session, storage, session.get(Photo, photo_id))
 
     detail = client.get(f"/photos/{photo_id}").json()
-    assert len(detail["crops"]) == 3 and detail["roll_deg"] is not None
+    assert len(detail["crops"]) == settings.compose_max_crops and detail["roll_deg"] is not None
     crop = detail["crops"][0]
     assert client.get(f"/photos/{photo_id}/straight/file", params={"size": "thumb"}).status_code == 200
     res = client.get(f"/photos/{photo_id}/crops/{crop['id']}/file")

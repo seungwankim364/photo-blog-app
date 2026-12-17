@@ -70,5 +70,8 @@ class Settings(BaseSettings):
     # Cameras often write the time without a timezone. This one is assumed then.
     exif_default_tz: str = "Asia/Seoul"
 
+    #Number of crops to generate for each photo.
+    compose_max_crops: int = 5
+
 
 settings = Settings()

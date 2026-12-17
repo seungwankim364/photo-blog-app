@@ -6,6 +6,7 @@ import uuid
 import pytest
 from PIL import Image
 from sqlalchemy import select
+from app.config import settings
 
 from app.db import SessionLocal
 from app.models import Photo, Review
@@ -70,7 +71,7 @@ def test_approve_with_a_crop(client, storage):
     assert review.decision == "approved" and review.crop_rank == 2
     assert review.suggested_category == "architecture" and review.suggested_method == "zero_shot"
     assert review.crop_box == {k: second[k] for k in ("x", "y", "w", "h")}
-    assert [s["rank"] for s in review.suggestions] == [1, 2, 3]
+    assert [s["rank"] for s in review.suggestions] == list(range(1, settings.compose_max_crops + 1))
 
 
 def test_published_display_is_the_chosen_crop(client, storage):
