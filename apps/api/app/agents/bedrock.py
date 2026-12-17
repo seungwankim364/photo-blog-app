@@ -32,6 +32,17 @@ def get_bedrock() -> ModelClient:
     return session.client("bedrock-runtime", config=Config(retries={"mode": "adaptive", "max_attempts": 4}, read_timeout=120))
 
 
+@lru_cache
+def get_stability():
+    """bedrock-runtime in the US, for Stability AI's image tools."""
+    import boto3
+    from botocore.config import Config
+
+    profile = settings.fill_profile or settings.bedrock_profile or None
+    session = boto3.Session(profile_name=profile, region_name=settings.fill_region)
+    return session.client("bedrock-runtime", config=Config(retries={"mode": "adaptive", "max_attempts": 4}, read_timeout=180))
+
+
 def agents_enabled() -> bool:
     return bool(settings.bedrock_model_id)
 

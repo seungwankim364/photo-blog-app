@@ -93,6 +93,7 @@ export default function ReviewCard({ photo }: { photo: PhotoDetail }) {
             <span>
               #{crop.rank}
               {crop.method === "agent" ? "" : `, ${crop.score.toFixed(2)}`}
+              {crop.fill_share > 0 && `, ${Math.max(1, Math.round(crop.fill_share * 100))}% generated`}
             </span>
             {crop.reason && <small className="crop-reason">{crop.reason}</small>}
           </label>

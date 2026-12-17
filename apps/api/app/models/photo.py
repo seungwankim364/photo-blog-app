@@ -125,7 +125,8 @@ class Photo(Base):
 
 
 class PhotoCrop(Base):
-    """A suggested 4:5 crop of the straightened photo, best first (rank 1)."""
+    """A suggested crop of the straightened canvas, best first (rank 1), in the ratio
+    the compose step chose."""
 
     __tablename__ = "photo_crops"
     __table_args__ = (UniqueConstraint("photo_id", "rank", name="uq_photo_crops_rank"),)
@@ -147,6 +148,10 @@ class PhotoCrop(Base):
     # Why this crop, in one sentence (from the compose agent), and who picked it.
     reason: Mapped[str | None] = mapped_column(Text)
     method: Mapped[str] = mapped_column(Text, default="rules", server_default=text("'rules'"))
+    # Share of the crop that was generated (empty canvas filled, margin outpainted,
+    # distractions erased), and the mask of those pixels (white = generated).
+    fill_share: Mapped[Decimal] = mapped_column(Numeric(5, 4), default=0, server_default=text("0"))
+    fill_key: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

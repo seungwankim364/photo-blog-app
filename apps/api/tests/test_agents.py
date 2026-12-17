@@ -178,7 +178,7 @@ def test_crops_into_the_empty_canvas_are_refused():
 
 
 def test_compose_agent_with_no_usable_crop_gives_nothing():
-    crop = {"x": 0, "y": 0, "w": 50, "h": 50, "ratio": "16:9", "reason": "r"}
+    crop = {"x": 0, "y": 0, "w": 50, "h": 50, "ratio": "7:5", "reason": "r"}
     model = ScriptedModel(*[[tool_use("preview_crops", crops=[crop])]] * 2)
     d = ComposeAgent(model, "m", max_turns=2).decide(OTARU, category="architecture")
     assert d.method == "rules" and d.crops == []

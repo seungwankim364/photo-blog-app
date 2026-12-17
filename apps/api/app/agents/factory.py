@@ -1,7 +1,7 @@
 """The agents the workers use, or None when Bedrock isn't configured (then the
 rule-based code does the work)."""
 
-from app.agents.bedrock import get_bedrock
+from app.agents.bedrock import get_bedrock, get_stability
 from app.config import settings
 
 
@@ -18,7 +18,17 @@ def compose_agent():
         return None
     from app.agents.compose_agent import ComposeAgent
 
-    return ComposeAgent(get_bedrock(), settings.bedrock_model_id, settings.agent_max_turns)
+    return ComposeAgent(get_bedrock(), settings.bedrock_model_id, settings.compose_max_turns,
+                        fill_max_share=settings.fill_max_share if settings.fill_enabled else 0.0)
+
+
+def filler():
+    """Stability AI fill and erase, or None when off."""
+    if not settings.fill_enabled:
+        return None
+    from app.services.fill import Filler
+
+    return Filler(get_stability(), settings.fill_erase_model_id, settings.fill_outpaint_model_id)
 
 
 def classify_agent():

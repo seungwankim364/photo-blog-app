@@ -1,20 +1,16 @@
-2026-12-16 12:42:19,637 INFO botocore.credentials: Found credentials in environment variables.
-2026-12-16 12:42:22,407 INFO open_clip.factory: Parsing model identifier. Schema: None, Identifier: ViT-B-32
-2026-12-16 12:42:22,407 INFO open_clip.factory: Loaded built-in ViT-B-32 model config.
-2026-12-16 12:42:22,723 INFO httpx2: HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
-2026-12-16 12:42:22,942 INFO httpx2: HTTP Request: HEAD https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K/resolve/main/open_clip_model.safetensors "HTTP/1.1 302 Found"
+2026-12-17 11:41:10,126 INFO botocore.credentials: Found credentials in environment variables.
+2026-12-17 11:41:13,380 INFO open_clip.factory: Parsing model identifier. Schema: None, Identifier: ViT-B-32
+2026-12-17 11:41:13,380 INFO open_clip.factory: Loaded built-in ViT-B-32 model config.
+2026-12-17 11:41:13,628 INFO httpx2: HTTP Request: HEAD https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K/resolve/main/open_clip_model.safetensors "HTTP/1.1 302 Found"
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-2026-12-16 12:42:22,944 WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-2026-12-16 12:42:22,949 INFO open_clip.factory: Instantiating model architecture: CLIP
-2026-12-16 12:42:24,435 INFO open_clip.factory: Loading full pretrained weights from: /Users/seungwankim/.cache/huggingface/hub/models--laion--CLIP-ViT-B-32-laion2B-s34B-b79K/snapshots/1a25a446712ba5ee05982a381eed697ef9b435cf/open_clip_model.safetensors
-2026-12-16 12:42:25,788 INFO open_clip.factory: Final image preprocessing configuration set: {'size': (224, 224), 'mode': 'RGB', 'mean': (0.48145466, 0.4578275, 0.40821073), 'std': (0.26862954, 0.26130258, 0.27577711), 'interpolation': 'bicubic', 'resize_mode': 'shortest', 'fill_color': 0}
-2026-12-16 12:42:25,789 INFO open_clip.factory: Model ViT-B-32 creation process complete.
-2026-12-16 12:42:25,793 INFO open_clip.factory: Parsing tokenizer identifier. Schema: None, Identifier: ViT-B-32
-2026-12-16 12:42:25,793 INFO open_clip.factory: Attempting to load config from built-in: ViT-B-32
-2026-12-16 12:42:25,793 INFO open_clip.factory: Using default SimpleTokenizer.
-2026-12-16 12:42:25,854 INFO botocore.credentials: Found credentials in shared credentials file: ~/.aws/credentials
-2026-12-16 12:42:25,889 INFO botocore.configprovider: Found endpoint for bedrock-runtime via: config_global.
-2026-12-16 12:42:25,891 INFO analyze_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-analyze
-2026-12-16 16:11:19,838 INFO analyze_worker: stopping after the current batch
-2026-12-16 16:11:19,940 INFO analyze_worker: stopping after the current batch
-2026-12-16 16:11:20,362 INFO analyze_worker: stopped
+2026-12-17 11:41:13,629 WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-17 11:41:13,631 INFO open_clip.factory: Instantiating model architecture: CLIP
+2026-12-17 11:41:15,274 INFO open_clip.factory: Loading full pretrained weights from: /Users/seungwankim/.cache/huggingface/hub/models--laion--CLIP-ViT-B-32-laion2B-s34B-b79K/snapshots/1a25a446712ba5ee05982a381eed697ef9b435cf/open_clip_model.safetensors
+2026-12-17 11:41:16,414 INFO open_clip.factory: Final image preprocessing configuration set: {'size': (224, 224), 'mode': 'RGB', 'mean': (0.48145466, 0.4578275, 0.40821073), 'std': (0.26862954, 0.26130258, 0.27577711), 'interpolation': 'bicubic', 'resize_mode': 'shortest', 'fill_color': 0}
+2026-12-17 11:41:16,414 INFO open_clip.factory: Model ViT-B-32 creation process complete.
+2026-12-17 11:41:16,417 INFO open_clip.factory: Parsing tokenizer identifier. Schema: None, Identifier: ViT-B-32
+2026-12-17 11:41:16,417 INFO open_clip.factory: Attempting to load config from built-in: ViT-B-32
+2026-12-17 11:41:16,417 INFO open_clip.factory: Using default SimpleTokenizer.
+2026-12-17 11:41:16,483 INFO botocore.credentials: Found credentials in shared credentials file: ~/.aws/credentials
+2026-12-17 11:41:16,521 INFO botocore.configprovider: Found endpoint for bedrock-runtime via: config_global.
+2026-12-17 11:41:16,523 INFO analyze_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-analyze
