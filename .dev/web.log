@@ -10,3 +10,4 @@
 
  GET / 200 in 409ms (next.js: 149ms, application-code: 261ms)
  GET / 200 in 82ms (next.js: 1.3ms, application-code: 81ms)
+ GET / 200 in 605ms (next.js: 14ms, application-code: 591ms)
