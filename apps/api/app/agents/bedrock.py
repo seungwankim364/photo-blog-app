@@ -99,6 +99,10 @@ class AgentRun:
                 "calls": self.calls, "finished": self.final is not None}
 
 
+def _choice(force) -> dict:
+    name = force() if force else None
+    return {"tool": {"name": name}} if name else {"any": {}}
+
 def run_agent(
     client: ModelClient,
     model_id: str,
@@ -107,6 +111,7 @@ def run_agent(
     tools: list[Tool],
     max_turns: int,
     max_tokens: int = 1024,
+    force=None,
 ) -> AgentRun:
     """Talks to the model until it calls a final tool, or max_turns model calls."""
     by_name = {t.name: t for t in tools}
@@ -118,7 +123,7 @@ def run_agent(
             modelId=model_id,
             system=[{"text": system}],
             messages=messages,
-            toolConfig={"tools": [t.spec() for t in tools], "toolChoice": {"any": {}}},
+            toolConfig={"tools": [t.spec() for t in tools], "toolChoice": _choice(force)},
             inferenceConfig={"maxTokens": max_tokens, "temperature": 0},
         )
         usage = res.get("usage", {})

@@ -21,6 +21,7 @@ from app.services.fill import fill_share
 RATIOS = {"1:1": 1.0, "4:5": 4 / 5, "3:4": 3 / 4, "2:3": 2 / 3, "9:16": 9 / 16, "1:2": 1 / 2,
           "5:4": 5 / 4, "4:3": 4 / 3, "3:2": 3 / 2, "16:9": 16 / 9, "2:1": 2.0}  # width / height
 MAX_ERASE = 3  # distraction boxes per crop
+MAX_PREVIEWS = 3  # the agent may suggest up to this many crops
 MIN_SIDE = 0.2  # a crop smaller than 20% of the canvas's height and width is too small to publish
 MAX_OVERLAP = 0.7  # suggestions must differ: at most this much intersection over union
 MIN_VALID = 0.998  # share of a crop that must be photo, not empty canvas
@@ -236,8 +237,7 @@ class ComposeAgent:
                         notes.append(f"crop {i} was a little over the limit, so it was made "
                                      f"{100 * (1 - fitted[2] / box[2]):.0f}% smaller about its center")
                         box = fitted
-                        erase = [e for e in erase if e[0] >= box[0] and e[1] >= box[1]
-                                 and e[0] + e[2] <= box[0] + box[2] and e[1] + e[3] <= box[1] + box[3]]
+                        erase = [c for c in (_clip(e, box) for e in erase) if c]
                     gap = fill_share(mask, box)
                     if need_edges:
                         edges = c.get("edges")
@@ -263,8 +263,16 @@ class ComposeAgent:
                 raise ToolError("no usable crop")
             return kept
 
+        previews: list[list] = []  # the boxes of each preview
+
         def preview_crops(args: dict) -> list[dict]:
             picked = boxes(args)
+            shown = [b for b, _ in picked]
+            if previews and shown == previews[-1]:
+                raise ToolError("same crops as the last preview; change them by at least 5% or call finish")
+            if len(previews) >= MAX_PREVIEWS:
+                raise ToolError(f"that's {MAX_PREVIEWS} previews; call finish with your best crops now")
+            previews.append(shown)
             content = [text("; ".join(notes) + ".")] if notes else []
             content += [text("Where the crops are:"), image(jpeg(_overview(small, [b for b, _ in picked], scale)))]
             for i, ((x, y, cw, ch), c) in enumerate(picked, start=1):
@@ -276,6 +284,8 @@ class ComposeAgent:
                 content.append(text(line + ":"))
                 content.append(image(jpeg(_crop_preview(rgb, (x, y, cw, ch), c["_erase"]))))
             return content
+
+        
 
         def finish(args: dict) -> None:
             boxes(args, need_edges=True)
@@ -302,7 +312,7 @@ class ComposeAgent:
             text(f"Category: {category or 'unknown'}. The canvas is {w}x{h} pixels; gray is empty."),
             image(jpeg(with_ruler(small))),
         ]
-        run = run_agent(self.client, self.model_id, system, first, tools, self.max_turns, max_tokens=2000)
+        run = run_agent(self.client, self.model_id, system, first, tools, self.max_turns, max_tokens=2000, force=lambda: "finish" if len(previews) >= MAX_PREVIEWS else None)
         log = {"model": self.model_id, **run.summary()}
         if run.final is not None:
             picked = boxes(run.final, need_edges=True)
@@ -330,6 +340,12 @@ class ComposeAgent:
              for b, c in picked],
             "agent", log)
 
+def _clip(e, box):
+    """An erase box cut to the crop, or None when it is outside."""
+    ex, ey, ew, eh, what = e
+    x0, y0 = max(ex, box[0]), max(ey, box[1])
+    x1, y1 = min(ex + ew, box[0] + box[2]), min(ey + eh, box[1] + box[3])
+    return (x0, y0, x1 - x0, y1 - y0, what) if x1 > x0 and y1 > y0 else None
 
 def _crop_preview(rgb: np.ndarray, box, erase) -> np.ndarray:
     """The crop as published (gray past the canvas), erase boxes in magenta."""
