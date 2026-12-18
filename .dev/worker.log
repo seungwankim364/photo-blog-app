@@ -1,3 +1,0 @@
-2026-12-18 11:39:46,356 INFO botocore.credentials: Found credentials in environment variables.
-2026-12-18 11:39:46,547 INFO upload_worker: listening on http://sqs.ap-northeast-2.localhost.localstack.cloud:4566/000000000000/photoblog-uploads
-2026-12-18 11:39:46,559 INFO upload_worker: skipped s3 test event
