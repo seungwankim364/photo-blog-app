@@ -1,665 +1,504 @@
 INFO:     Will watch for changes in these directories: ['/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api']
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-INFO:     Started reloader process [80496] using WatchFiles
-INFO:     Started server process [80504]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     127.0.0.1:64623 - "GET /photos?limit=200 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:64623 - "GET /photos?limit=200 HTTP/1.1" 200 OK
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [80504]
-INFO:     Started server process [82339]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/editing.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [82339]
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py', 'app/services/fill.py'. Reloading...
-INFO:     Started server process [85909]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [85909]
-INFO:     Started server process [86003]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [86003]
-INFO:     Started server process [89977]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [89977]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [90172]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [90172]
-INFO:     Started server process [90183]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [90183]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [90260]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [90260]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [90267]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [90267]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [90272]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [90272]
-INFO:     Started server process [90273]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [90273]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [90674]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [90674]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [90681]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [90681]
-INFO:     Started server process [90683]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [90683]
-INFO:     Started server process [91404]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [91404]
-INFO:     Started server process [91435]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [91435]
-INFO:     Started server process [91446]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [91446]
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Started server process [99062]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [99062]
-INFO:     Started server process [99073]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [99073]
-INFO:     Started server process [99394]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [99394]
-INFO:     Started server process [99445]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [99445]
-INFO:     Started server process [99456]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [99456]
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Started server process [99465]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [99465]
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Started server process [99466]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [99466]
-INFO:     Started server process [99473]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     127.0.0.1:49811 - "GET /photos?limit=200 HTTP/1.1" 200 OK
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [99473]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [15320]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [15320]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [15333]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [15333]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [15335]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [15335]
-INFO:     Started server process [15341]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [15341]
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Started server process [16036]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [16036]
-INFO:     Started server process [16047]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'scripts/try_agents.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [16047]
-INFO:     Started server process [19295]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_straighten.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [19295]
-WARNING:  WatchFiles detected changes in 'tests/test_straighten.py'. Reloading...
-INFO:     Started server process [19408]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [19408]
-INFO:     Started server process [19420]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/config.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [19420]
-INFO:     Started server process [20313]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [20313]
-INFO:     Started server process [20851]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [20851]
-INFO:     Started server process [21113]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [21113]
-INFO:     Started server process [22286]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [22286]
-INFO:     Started server process [22433]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [22433]
-INFO:     Started server process [22711]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/factory.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [22711]
-INFO:     Started server process [23898]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/editing.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [23898]
-INFO:     Started server process [24071]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/editing.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [24071]
-INFO:     Started server process [24093]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [24093]
-INFO:     Started server process [24826]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [24826]
-INFO:     Started server process [24843]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/factory.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [24843]
-INFO:     Started server process [24993]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/editing.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [24993]
-INFO:     Started server process [25067]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [25067]
-INFO:     Started server process [25196]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [25196]
-WARNING:  WatchFiles detected changes in 'app/services/fill.py'. Reloading...
-INFO:     Started server process [25214]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [25214]
-INFO:     Started server process [25215]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [25215]
-WARNING:  WatchFiles detected changes in 'app/agents/factory.py'. Reloading...
-INFO:     Started server process [25225]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [25225]
-INFO:     Started server process [25231]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/services/editing.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [25231]
-INFO:     Started server process [25249]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_editing.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [25249]
-INFO:     Started server process [25782]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_editing.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [25782]
-INFO:     Started server process [25810]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_editing.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [25810]
-INFO:     Started server process [26282]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_editing.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [26282]
-INFO:     Started server process [26319]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_photos.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [26319]
-INFO:     Started server process [26386]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_photos.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [26386]
-INFO:     Started server process [27216]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_review.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [27216]
-INFO:     Started server process [27319]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_review.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [27319]
-INFO:     Started server process [27372]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'tests/test_review.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [27372]
-INFO:     Started server process [27391]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [27391]
-INFO:     Started server process [40386]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [40386]
-INFO:     Started server process [40463]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [40463]
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Started server process [40524]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [40524]
-INFO:     Started server process [40536]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [40536]
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Started server process [40548]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [40548]
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Started server process [40549]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [40549]
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Started server process [40551]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [40551]
-INFO:     Started server process [40562]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [40562]
-INFO:     Started server process [40767]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [40767]
-INFO:     Started server process [41261]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [41261]
-INFO:     Started server process [41303]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/bedrock.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [41303]
-INFO:     Started server process [45008]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/bedrock.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [45008]
-INFO:     Started server process [45129]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/bedrock.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [45129]
-INFO:     Started server process [45167]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/bedrock.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [45167]
-INFO:     Started server process [45178]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/bedrock.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [45178]
-INFO:     Started server process [45206]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/bedrock.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [45206]
-INFO:     Started server process [45606]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [45606]
-INFO:     Started server process [45851]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [45851]
-INFO:     Started server process [45898]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [45898]
-WARNING:  WatchFiles detected changes in 'app/agents/compose_agent.py'. Reloading...
-INFO:     Started server process [45930]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Shutting down
-INFO:     Waiting for application shutdown.
-INFO:     Application shutdown complete.
-INFO:     Finished server process [45930]
-INFO:     Started server process [45937]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
+INFO:     Started reloader process [75285] using WatchFiles
+INFO:     Started server process [75315]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:54633 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54646 - "GET /posts?include_drafts=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54646 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54649 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54654 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54654 - "POST /uploads/complete HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54654 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54654 - "POST /uploads/complete HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54654 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54654 - "POST /uploads/complete HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54654 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54654 - "POST /uploads/complete HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UntranslatableCharacter: unsupported Unicode escape sequence
+DETAIL:  \u0000 cannot be converted to text.
+CONTEXT:  JSON data, line 1: ..."ExposureProgram": 2, "CFAPattern": "\u0002\u0000...
+unnamed portal parameter $17 = '...'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/uvicorn/protocols/http/httptools_impl.py", line 422, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/applications.py", line 1194, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/routing.py", line 2811, in app
+    await route.handle(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/routing.py", line 1839, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/routing.py", line 2894, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/routing.py", line 1865, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/routing.py", line 1328, in handle
+    await effective_context.app(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/routing.py", line 166, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/routing.py", line 152, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/routing.py", line 745, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/routing.py", line 374, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+        _run_sync_endpoint, function=dependant.call, arguments=values
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/app/routers/uploads.py", line 71, in complete_upload
+    photo = ingest(session, storage, data.key, filename)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/app/services/ingest.py", line 105, in ingest
+    session.commit()
+    ~~~~~~~~~~~~~~^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 2177, in commit
+    trans.commit(_to_root=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction.commit>", line 2, in commit
+    return target(fn, self, _to_root=_to_root)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 1412, in commit
+    self._prepare_impl()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._prepare_impl>", line 2, in _prepare_impl
+    return target(fn, self)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 1386, in _prepare_impl
+    self.session.flush()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 4626, in flush
+    self._flush(objects)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "<sqlalchemy generated warned() wrapper for sqlalchemy.orm.session.Session._flush>", line 2, in _flush
+    return target(fn, self, objects=objects)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+    return fn(*args, **kwargs)  # type: ignore[no-any-return]
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 4769, in _flush
+    with util.safe_reraise():
+         ~~~~~~~~~~~~~~~~~^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 4730, in _flush
+    flush_context.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/unitofwork.py", line 467, in execute
+    rec.execute(self)
+    ~~~~~~~~~~~^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/unitofwork.py", line 643, in execute
+    util.preloaded.orm_persistence._save_obj(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.mapper,
+        ^^^^^^^^^^^^
+        uow.states_for_mapper_hierarchy(self.mapper, False, False),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        uow,
+        ^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/persistence.py", line 92, in _save_obj
+    _emit_insert_statements(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        base_mapper,
+        ^^^^^^^^^^^^
+    ...<3 lines>...
+        insert,
+        ^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/orm/persistence.py", line 1250, in _emit_insert_statements
+    result = connection.execute(
+        statement,
+        params,
+        execution_options=execution_options,
+    )
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1494, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/sql/elements.py", line 534, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<9 lines>...
+        param_dict=param_dict,
+    )
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1868, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1996, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/seungwankim/Desktop/Projects/Photo-Agent/photo-blog-app/apps/api/.venv/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+sqlalchemy.exc.DataError: (psycopg.errors.UntranslatableCharacter) unsupported Unicode escape sequence
+DETAIL:  \u0000 cannot be converted to text.
+CONTEXT:  JSON data, line 1: ..."ExposureProgram": 2, "CFAPattern": "\u0002\u0000...
+unnamed portal parameter $17 = '...'
+[SQL: INSERT INTO photos (id, storage_key, original_filename, content_type, size_bytes, width, height, taken_at, camera_make, camera_model, lens_model, focal_length_mm, focal_35mm, aperture, shutter, iso, exif_raw, embedding, category, category_source, category_confidence, category_method, model_category, straight_key, roll_deg, pitch_deg, yaw_deg, edited_at, status, chosen_crop_id, reviewed_at, straighten_method, agent_log) VALUES (%(id)s::UUID, %(storage_key)s::VARCHAR, %(original_filename)s::VARCHAR, %(content_type)s::VARCHAR, %(size_bytes)s::BIGINT, %(width)s::INTEGER, %(height)s::INTEGER, %(taken_at)s::TIMESTAMP WITH TIME ZONE, %(camera_make)s::VARCHAR, %(camera_model)s::VARCHAR, %(lens_model)s::VARCHAR, %(focal_length_mm)s, %(focal_35mm)s::INTEGER, %(aperture)s, %(shutter)s::VARCHAR, %(iso)s::INTEGER, %(exif_raw)s::JSONB, %(embedding)s, %(category)s::VARCHAR, %(category_source)s::VARCHAR, %(category_confidence)s, %(category_method)s::VARCHAR, %(model_category)s::VARCHAR, %(straight_key)s::VARCHAR, %(roll_deg)s, %(pitch_deg)s, %(yaw_deg)s, %(edited_at)s::TIMESTAMP WITH TIME ZONE, %(status)s::VARCHAR, %(chosen_crop_id)s::UUID, %(reviewed_at)s::TIMESTAMP WITH TIME ZONE, %(straighten_method)s::VARCHAR, %(agent_log)s::JSONB) RETURNING photos.created_at]
+[parameters: {'id': UUID('a44f5a83-76d4-43cc-9587-20d12947c6d5'), 'storage_key': 'originals/a44f5a83-76d4-43cc-9587-20d12947c6d5.jpg', 'original_filename': 'tokyo_nature1.jpeg', 'content_type': 'image/jpeg', 'size_bytes': 10058376, 'width': 4288, 'height': 2848, 'taken_at': datetime.datetime(2025, 8, 27, 11, 18, 13, tzinfo=zoneinfo.ZoneInfo(key='Asia/Seoul')), 'camera_make': 'NIKON CORPORATION', 'camera_model': 'NIKON D300', 'lens_model': None, 'focal_length_mm': Decimal('50.00'), 'focal_35mm': 75, 'aperture': Decimal('5.00'), 'shutter': '1/100', 'iso': 500, 'exif_raw': Jsonb({'ResolutionUnit': 2, 'Make': 'NIKO ... (1151 chars)), 'embedding': None, 'category': None, 'category_source': None, 'category_confidence': None, 'category_method': None, 'model_category': None, 'straight_key': None, 'roll_deg': None, 'pitch_deg': None, 'yaw_deg': None, 'edited_at': None, 'status': 'processing', 'chosen_crop_id': None, 'reviewed_at': None, 'straighten_method': None, 'agent_log': Jsonb({})}]
+(Background on this error at: https://sqlalche.me/e/21/9h9h)
+INFO:     127.0.0.1:54658 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54658 - "POST /uploads/complete HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54658 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54658 - "POST /uploads/complete HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54658 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54658 - "POST /uploads/complete HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54658 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54658 - "POST /uploads/complete HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54661 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54661 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=display HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54666 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54666 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54666 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54666 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/6206d255-90d5-4842-ab78-7f5ef65c3282/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54676 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/174cd75b-b41e-4332-afca-27881312b879/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54674 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/de6dcda9-9084-4867-90f1-3084edc5ebd3/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54679 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/straight/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54676 - "GET /photos/a16d49c3-62b4-46ce-904c-2067ba1fdaf4/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54681 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54666 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54676 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54680 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54679 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54674 - "GET /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54698 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54698 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/file?size=display HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54710 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/174cd75b-b41e-4332-afca-27881312b879/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54706 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/straight/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54708 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/de6dcda9-9084-4867-90f1-3084edc5ebd3/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54707 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/6206d255-90d5-4842-ab78-7f5ef65c3282/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54747 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/straight/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54744 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/174cd75b-b41e-4332-afca-27881312b879/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54743 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/de6dcda9-9084-4867-90f1-3084edc5ebd3/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54745 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/6206d255-90d5-4842-ab78-7f5ef65c3282/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54743 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54743 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/file?size=display HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54744 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/straight/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54745 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/6206d255-90d5-4842-ab78-7f5ef65c3282/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54747 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/de6dcda9-9084-4867-90f1-3084edc5ebd3/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54751 - "GET /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b/crops/174cd75b-b41e-4332-afca-27881312b879/file?size=thumb HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54743 - "DELETE /photos/7ac630bd-51a6-4df5-a64a-90b5fe97314b HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:54743 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54743 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54743 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54743 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54757 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54761 - "GET /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54763 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54759 - "GET /photos/a16d49c3-62b4-46ce-904c-2067ba1fdaf4/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54764 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54743 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54772 - "GET /photos/a16d49c3-62b4-46ce-904c-2067ba1fdaf4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54772 - "GET /photos/a16d49c3-62b4-46ce-904c-2067ba1fdaf4/file?size=display HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54772 - "DELETE /photos/a16d49c3-62b4-46ce-904c-2067ba1fdaf4 HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:54772 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54772 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54772 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54779 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54779 - "POST /uploads/complete HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54782 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54782 - "GET /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54786 - "GET /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54786 - "GET /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/file?size=display HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54786 - "PUT /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/category HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54786 - "GET /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54786 - "POST /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:54786 - "POST /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:54786 - "GET /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54786 - "GET /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54786 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54786 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54807 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54811 - "GET /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54810 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54805 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54812 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54786 - "GET /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54821 - "POST /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54821 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54823 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54823 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54823 - "GET /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/crops/0e0b7d7a-6dae-4fbd-8374-4e0dfeaa3549/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54826 - "GET /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54832 - "POST /photos/2ec4476c-f8b3-4367-be16-bd53ec910fa6/reject HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54832 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54835 - "POST /photos/7b2e6673-46e3-487e-a377-09b9ae170247/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54835 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "POST /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "POST /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "POST /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "POST /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "POST /photos/487d29d5-7532-4649-b436-7a76c5b723ec/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54838 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54840 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54840 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54840 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54840 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54853 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54855 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54840 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54849 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54851 - "GET /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54856 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54840 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54840 - "POST /photos/487d29d5-7532-4649-b436-7a76c5b723ec/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:54840 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54840 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54840 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54874 - "GET /photos?limit=200&category=architecture HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54874 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54874 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=original HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54879 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54883 - "POST /uploads HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54883 - "POST /uploads/complete HTTP/1.1" 201 Created
+INFO:     127.0.0.1:54883 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54883 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/file?size=display HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54883 - "PUT /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/category HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54883 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54883 - "POST /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:54887 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54889 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54889 - "GET /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54897 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54899 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54901 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54896 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54889 - "GET /photos?limit=200&category=architecture HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54889 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54897 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54889 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/crops/20b93f75-fd58-4832-8366-fe15bf896f44/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54896 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54909 - "POST /photos/487d29d5-7532-4649-b436-7a76c5b723ec/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54909 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54909 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/crops/efa96959-ab8d-4005-b4b5-c8cca53cf9ce/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54912 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54909 - "POST /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54909 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54909 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54909 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54909 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54909 - "GET /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54926 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54925 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54922 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54920 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54927 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54909 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54909 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54909 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54920 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/crops/efa96959-ab8d-4005-b4b5-c8cca53cf9ce/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54909 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/crops/efa96959-ab8d-4005-b4b5-c8cca53cf9ce/file?size=original HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54936 - "POST /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:54936 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=display HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54936 - "POST /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:54936 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54956 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54955 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54952 - "GET /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54957 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54936 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54949 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54936 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=display HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54936 - "POST /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:54936 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54966 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=display HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54936 - "POST /photos/7b2e6673-46e3-487e-a377-09b9ae170247/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:54936 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54936 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54936 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54970 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54970 - "POST /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:54970 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54970 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/crops/597511c6-ef80-44d0-bb28-64aa8c327c71/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54973 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54970 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54976 - "POST /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54976 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54976 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54976 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54976 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54976 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54976 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54980 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/crops/597511c6-ef80-44d0-bb28-64aa8c327c71/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54976 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54982 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/crops/597511c6-ef80-44d0-bb28-64aa8c327c71/file?size=original HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54987 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54987 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54987 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54991 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/crops/e7e8ae07-45f1-4c8c-9fa0-a33db5c05cfd/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54987 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/crops/f49bb6ac-c5ee-4942-8378-07dcd281291c/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54993 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54997 - "POST /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54997 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54997 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54997 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55006 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55007 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55008 - "GET /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55011 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55012 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54997 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:54997 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54997 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/crops/f49bb6ac-c5ee-4942-8378-07dcd281291c/file?size=original HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55021 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55025 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/crops/3da0ec83-47ec-4c0e-8169-2e3e8c4c3165/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55021 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/crops/fb9e886e-f214-4d5f-8ce7-9e8c8b9414d2/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55027 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55031 - "POST /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55031 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55031 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55031 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55035 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/crops/3da0ec83-47ec-4c0e-8169-2e3e8c4c3165/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55037 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/crops/fb9e886e-f214-4d5f-8ce7-9e8c8b9414d2/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55031 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55031 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/crops/fb9e886e-f214-4d5f-8ce7-9e8c8b9414d2/file?size=original HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55043 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55043 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/crops/49e57e0a-62c0-4a74-b70c-93f725ae29f4/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55046 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55043 - "POST /photos/7b2e6673-46e3-487e-a377-09b9ae170247/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55043 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55043 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55043 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55043 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/crops/49e57e0a-62c0-4a74-b70c-93f725ae29f4/file?size=original HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55051 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55054 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/crops/d0c4eaaf-aa3d-4a32-ab3c-ea3be3a1457d/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55051 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/crops/999e5284-e095-4084-bb88-a5dd6417b384/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55051 - "POST /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55051 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55051 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55051 - "GET /photos/d5dc5c04-bfae-4172-889d-5f572f8630c8/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55065 - "GET /photos/dcc4c639-fbf2-42ed-9f5a-64fe8b39b4d9/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55062 - "GET /photos/03c1357d-03ed-4288-ab70-df79991ae4a1/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55068 - "GET /photos/487d29d5-7532-4649-b436-7a76c5b723ec/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55067 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55070 - "GET /photos/b9e29a2e-0481-49aa-bdc0-1f55cc65ee53/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55051 - "GET /photos/7b2e6673-46e3-487e-a377-09b9ae170247/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55077 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55077 - "GET /photos?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55077 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55077 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/file?size=display HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55077 - "POST /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/edit HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:55077 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55077 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55111 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55115 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/crops/7abd9eeb-afc7-4267-a522-99ee5e9d2b44/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55117 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/straight/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55111 - "GET /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/crops/0fffd326-cbaa-4b58-bddb-f73dbbd4dc3c/file?size=thumb HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:55123 - "POST /photos/69f84bc4-98a3-49ab-a1db-48e124a514b6/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55123 - "GET /photos/review?limit=200 HTTP/1.1" 200 OK
