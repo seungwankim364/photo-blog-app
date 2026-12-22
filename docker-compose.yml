@@ -27,5 +27,6 @@ services:
     volumes:
       - ./localstack/init/ready.d:/etc/localstack/init/ready.d
 
+
 volumes:
   pgdata:

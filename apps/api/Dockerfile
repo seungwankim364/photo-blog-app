@@ -8,10 +8,10 @@ WORKDIR /app
 RUN useradd --create-home app
 
 # Copy the requirements file into the container
-COPY pyproject.toml ./
+COPY --chown=app:app pyproject.toml ./
 
 # Copy the application code into the container
-COPY app ./app
+COPY --chown=app:app app ./app
 
 # Environement variables
 ENV PYTHONUNBUFFERED=1
@@ -23,15 +23,14 @@ FROM base AS api
 # run pip install to install dependencies
 RUN pip install --no-cache-dir .
 
-
-# Copy migration
-COPY migrations ./migrations
-
-# Copy alembic
-COPY alembic.ini ./
-
 # Set the user to the non-root user
 USER app
+
+# Copy migration
+COPY --chown=app:app migrations ./migrations
+
+# Copy alembic
+COPY --chown=app:app alembic.ini ./
 
 # Expose the port the app runs on
 EXPOSE 8000
@@ -41,6 +40,9 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 # Second build is the worker
 FROM base AS worker
+
+# run pip install as CPU by using torch
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
 # run pip install to install dependencies
 RUN pip install --no-cache-dir '.[ml]'
